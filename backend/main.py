@@ -1,9 +1,9 @@
 import os
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlparse
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from pydantic import BaseModel
@@ -20,7 +20,7 @@ from backend.session_manager import (
 
 from backend.conversation_engine import process_message
 
-from voice_agent.twilio_handler import router as twilio_router
+from voice_agent.twilio_handler import router as twilio_router, is_from_twilio
 
 
 # LOAD ENVIRONMENT VARIABLES
@@ -89,7 +89,17 @@ def health_check():
 # TWILIO TWIML ENDPOINT
 
 @app.post("/twiml")
-def twiml_endpoint():
+async def twiml_endpoint(request: Request):
+
+    # Twilio sends form fields, which are part of the signature.
+    body = (await request.body()).decode("utf-8")
+    params = dict(parse_qsl(body, keep_blank_values=True))
+
+    if not is_from_twilio(request, "https", params):
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid Twilio signature."
+        )
 
     public_url = os.getenv("VOXA_PUBLIC_URL")
 
@@ -115,7 +125,12 @@ def twiml_endpoint():
 
     connect.conversation_relay(
         url=websocket_url,
-        welcomeGreeting="Hello! I'm VOXA. How can I help you today?"
+        welcomeGreeting="Hello! I'm VOXA. How can I help you today?",
+        # English first. Other languages are tested after this works.
+        language="en-US",
+        transcriptionProvider="Deepgram",
+        ttsProvider="ElevenLabs",
+        interruptible="any"
     )
 
     response.append(connect)

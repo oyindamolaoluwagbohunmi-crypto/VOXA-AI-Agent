@@ -33,7 +33,7 @@ PROVIDER_KEYS = {
 }
 
 
-def get_ai_response(message, history, language="auto"):
+def get_ai_response(message, history, instruction):
 
     provider_order = os.getenv(
         "VOXA_PROVIDER_ORDER",
@@ -74,7 +74,7 @@ def get_ai_response(message, history, language="auto"):
                 f"{provider_name.upper()}..."
             )
 
-            response = provider(message, history, language)
+            response = provider(message, history, instruction)
 
             if not response:
                 raise RuntimeError(

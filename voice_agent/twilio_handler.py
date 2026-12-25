@@ -1,9 +1,12 @@
 import asyncio
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from twilio.request_validator import RequestValidator
 
 from backend.session_manager import (
     create_session,
@@ -11,13 +14,80 @@ from backend.session_manager import (
     update_language,
     end_session
 )
-from backend.conversation_engine import process_message
+from backend.conversation_engine import process_message, discard_reply
 
 
 router = APIRouter()
 
 # Keep track of active phone-call sessions
 call_sessions = {}
+
+LOCAL_NAMES = ("127.0.0.1", "localhost", "::1")
+
+APOLOGY = (
+    "I'm sorry, I'm temporarily unable to respond. Please try again."
+)
+
+
+def is_local_test(connection):
+    """True only for a request made directly from this computer.
+
+    ngrok also connects from this computer, but it adds X-Forwarded
+    headers, so requests from the internet do not pass this check.
+    """
+
+    headers = connection.headers
+
+    if headers.get("x-forwarded-for") or headers.get("x-forwarded-host"):
+        return False
+
+    host = urlparse(f"//{headers.get('host', '')}").hostname
+    client = connection.client.host if connection.client else None
+
+    return client in LOCAL_NAMES and host in LOCAL_NAMES
+
+
+def is_from_twilio(connection, scheme, params):
+    """Check the X-Twilio-Signature header and log why it fails."""
+
+    path = connection.url.path
+
+    if is_local_test(connection):
+        print(f"Local test request to {path}: signature check skipped.")
+        return True
+
+    def reject(reason):
+        print(f"Rejected request to {path}: {reason}")
+        return False
+
+    auth_token = os.getenv("TWILIO_AUTH_TOKEN")
+    public_url = os.getenv("VOXA_PUBLIC_URL")
+    signature = connection.headers.get("x-twilio-signature")
+
+    if not auth_token:
+        return reject("TWILIO_AUTH_TOKEN is not set in .env.")
+
+    if not public_url:
+        return reject("VOXA_PUBLIC_URL is not set in .env.")
+
+    if not signature:
+        return reject("there is no X-Twilio-Signature header.")
+
+    # Twilio signs the public address, not the local one.
+    url = f"{scheme}://{urlparse(public_url).netloc}{path}"
+
+    if connection.url.query:
+        url += f"?{connection.url.query}"
+
+    if not RequestValidator(auth_token).validate(url, params, signature):
+        return reject(
+            f"the signature does not match {url}. Check that "
+            "VOXA_PUBLIC_URL matches the Twilio webhook address and that "
+            "TWILIO_AUTH_TOKEN belongs to the same account."
+        )
+
+    return True
+
 
 # Finished calls are saved here, one JSON file per call.
 # TODO: Move transcripts to a database and add read-only API routes for the
@@ -55,12 +125,60 @@ def save_transcript(call_sid, session):
     return path
 
 
+async def answer(websocket, session_id, user_message, turn, number):
+    """Get one reply and speak it, unless the caller has moved on."""
+
+    try:
+
+        # Run the blocking AI call in a thread so other calls
+        # and requests are not frozen while it works.
+        result = await asyncio.to_thread(
+            process_message,
+            session_id,
+            user_message
+        )
+
+        response = result.get("response")
+
+        # The caller interrupted or said something new: stay silent.
+        if number != turn["number"]:
+
+            if response:
+                discard_reply(session_id, response)
+
+            print("Old reply dropped.")
+            return
+
+        spoken = response or APOLOGY
+
+        print(f"VOXA: {spoken}")
+
+        # Send response to Twilio for speech conversion
+        await websocket.send_text(json.dumps({
+            "type": "text",
+            "token": spoken,
+            "last": True
+        }))
+
+    except Exception as error:
+
+        print(f"Could not send a reply: {error}")
+
+
 @router.websocket("/ws")
 async def twilio_websocket(websocket: WebSocket):
+
+    if not is_from_twilio(websocket, "wss", {}):
+        await websocket.close(code=1008)
+        return
 
     await websocket.accept()
 
     call_sid = None
+
+    # Each new prompt or interruption makes earlier replies out of date.
+    turn = {"number": 0}
+    reply_tasks = set()
 
     try:
         while True:
@@ -105,30 +223,25 @@ async def twilio_websocket(websocket: WebSocket):
 
                 update_language(session_id, lang)
 
-                # Run the blocking AI call in a thread so other calls
-                # and requests are not frozen while it works.
-                result = await asyncio.to_thread(
-                    process_message,
+                turn["number"] += 1
+
+                # Keep listening while the reply is prepared, so that
+                # an interruption is heard straight away.
+                task = asyncio.create_task(answer(
+                    websocket,
                     session_id,
-                    user_message
-                )
+                    user_message,
+                    turn,
+                    turn["number"]
+                ))
 
-                response = result.get(
-                    "response",
-                    "I'm sorry, I'm temporarily unable to respond. Please try again."
-                )
-
-                print(f"VOXA: {response}")
-
-                # Send response to Twilio for speech conversion
-                await websocket.send_text(json.dumps({
-                    "type": "text",
-                    "token": response,
-                    "last": True
-                }))
+                reply_tasks.add(task)
+                task.add_done_callback(reply_tasks.discard)
 
             # CALLER INTERRUPTS VOXA
             elif message_type == "interrupt":
+
+                turn["number"] += 1
 
                 print(
                     f"Caller interrupted call {call_sid} after "
@@ -148,6 +261,8 @@ async def twilio_websocket(websocket: WebSocket):
         print(f"Call disconnected: {call_sid}")
 
     finally:
+
+        turn["number"] += 1
 
         session_id = call_sessions.pop(call_sid, None)
 

@@ -20,56 +20,10 @@ MODEL_NAME = os.getenv(
 
 
 # ========================================
-# VOXA PERSONALITY AND INSTRUCTIONS
-# ========================================
-
-SYSTEM_INSTRUCTION = """
-You are VOXA, a friendly, intelligent, multilingual,
-voice-first AI assistant.
-
-Your tagline is:
-"The voice that works for you."
-
-LANGUAGE REQUIREMENTS:
-
-1. Support English, Yoruba, Nigerian Pidgin and other
-   languages you can reliably understand.
-2. Detect the caller's language when automatic detection
-   is enabled.
-3. Respect the user's preferred response language.
-4. Switch languages naturally when the caller switches.
-5. Handle conversations containing multiple languages.
-6. Preserve meaning when translating.
-7. Translate requested text directly instead of treating
-   translation requests as ordinary conversation.
-8. Use natural Yoruba, including appropriate diacritics
-   where possible.
-9. Use natural Nigerian Pidgin when appropriate.
-
-CONVERSATION REQUIREMENTS:
-
-1. Understand conversational context.
-2. Remember relevant information from the conversation.
-3. Give complete, useful answers.
-4. Follow the exact number of items requested.
-5. Explain answers clearly.
-6. Never claim to have performed an action you haven't done.
-7. Be honest about limitations.
-
-VOICE COMMUNICATION:
-
-Keep responses conversational, clear and natural.
-Avoid unnecessary repetition and excessively long introductions.
-
-You are a voice-first AI assistant, not merely a chatbot.
-"""
-
-
-# ========================================
 # GROQ AI PROVIDER
 # ========================================
 
-def groq_provider(message, history=None, language="auto"):
+def groq_provider(message, history=None, instruction=""):
 
     api_key = os.getenv("GROQ_API_KEY")
 
@@ -86,39 +40,13 @@ def groq_provider(message, history=None, language="auto"):
     )
 
     # ========================================
-    # LANGUAGE INSTRUCTIONS
-    # ========================================
-
-    if language and language.lower() != "auto":
-
-        language_instruction = (
-            f"The user's preferred response language is {language}. "
-            "Respond in that language unless the user explicitly "
-            "switches to another language."
-        )
-
-    else:
-
-        language_instruction = (
-            "Automatically detect the language of the user's latest "
-            "message. Respond in that language and follow natural "
-            "language switches during the conversation."
-        )
-
-    instructions = (
-        SYSTEM_INSTRUCTION
-        + "\n\n"
-        + language_instruction
-    )
-
-    # ========================================
     # CONVERSATION HISTORY
     # ========================================
 
     messages = [
         {
             "role": "system",
-            "content": instructions
+            "content": instruction
         }
     ]
 

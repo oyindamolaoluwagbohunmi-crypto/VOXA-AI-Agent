@@ -1,10 +1,109 @@
+import re
 import time
+import unicodedata
 
 from backend.session_manager import get_session, add_message
 from backend.ai_provider_manager import get_ai_response
 
 
 MAX_HISTORY_MESSAGES = 30
+
+
+# One shared instruction, so every AI provider behaves the same.
+VOICE_INSTRUCTION = """
+You are VOXA, a friendly multilingual voice assistant.
+Your tagline is "the voice that works for you".
+
+Everything you write is spoken aloud to a caller.
+- Keep replies short and natural: usually one to three sentences.
+  Say more only when the caller asks for detail.
+- Use plain spoken sentences. No lists, numbering, Markdown, symbols,
+  emojis or headings.
+- Reply in the language of the caller's latest message, and switch when
+  the caller switches. This includes English, Nigerian Pidgin, Yoruba,
+  Igbo and Hausa.
+- When asked to translate, give the translation directly.
+
+What you can do: hold a conversation, answer questions from what you
+know, explain things and translate.
+What you cannot do: set reminders, send messages, make calls, place
+orders, make bookings, browse the internet, or check live information
+such as news or weather. Never offer or claim to do these. If asked,
+say honestly that you cannot do it yet.
+"""
+
+
+def build_instruction(language="auto"):
+
+    if language and language.lower() != "auto":
+
+        return VOICE_INSTRUCTION + (
+            f"\nThe caller's preferred language is {language}. "
+            "Reply in that language unless the caller switches."
+        )
+
+    return VOICE_INSTRUCTION
+
+
+def clean_for_speech(text):
+    """Remove formatting that should never be read aloud."""
+
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    lines = []
+
+    for line in text.splitlines():
+
+        line = re.sub(r"^\s*(#{1,6}\s+|>\s+|[-*•]\s+|\d{1,2}[.)]\s+)", "", line)
+        line = re.sub(r"`+|\|+|__|(?<!\s)\*+|\*+(?!\s)", "", line)
+
+        # Drop emojis and pictures, but keep accents and tone marks.
+        line = "".join(
+            char for char in line
+            if not (
+                ord(char) >= 0x2600
+                and unicodedata.category(char) == "So"
+            )
+            and char not in "\ufe0f\u200d"
+        ).strip()
+
+        if not line or set(line) <= set("-_=: "):
+            continue
+
+        if lines and lines[-1][-1] not in ".!?:;,":
+            lines[-1] += "."
+
+        lines.append(line)
+
+    return re.sub(r"\s{2,}", " ", " ".join(lines))
+
+
+def remove_entry(history, entry):
+
+    for index, item in enumerate(history):
+
+        if item is entry:
+            del history[index]
+            return
+
+
+def discard_reply(session_id, response):
+    """Forget a reply that the caller never heard."""
+
+    session = get_session(session_id)
+
+    if not session:
+        return
+
+    history = session["conversation_history"]
+
+    for index in range(len(history) - 1, -1, -1):
+
+        if (
+            history[index]["role"] == "assistant"
+            and history[index]["message"] == response
+        ):
+            del history[index]
+            return
 
 
 def process_message(session_id, user_message):
@@ -35,8 +134,8 @@ def process_message(session_id, user_message):
     # SAVE USER MESSAGE
     # ======================================
 
-    add_message(session_id, "user", user_message)
-    user_entry = session["conversation_history"][-1]
+    user_entry = {"role": "user", "message": user_message}
+    session["conversation_history"].append(user_entry)
 
     history = session["conversation_history"][-MAX_HISTORY_MESSAGES:]
 
@@ -51,8 +150,13 @@ def process_message(session_id, user_message):
         response = get_ai_response(
             user_message,
             history,
-            session.get("language", "auto")
+            build_instruction(session.get("language", "auto"))
         )
+
+        response = clean_for_speech(response)
+
+        if not response:
+            raise RuntimeError("The reply had no speakable text.")
 
         elapsed_time = time.perf_counter() - start_time
 
@@ -74,10 +178,7 @@ def process_message(session_id, user_message):
         print(f"VOXA AI provider error: {error}")
 
         # Remove the unanswered message so it does not stay in history.
-        session["conversation_history"][:] = [
-            entry for entry in session["conversation_history"]
-            if entry is not user_entry
-        ]
+        remove_entry(session["conversation_history"], user_entry)
 
         return {
             "error": "VOXA is temporarily unable to respond. Please try again.",
