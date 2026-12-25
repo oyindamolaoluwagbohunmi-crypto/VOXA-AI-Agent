@@ -1,11 +1,12 @@
 import os
+import secrets
 from pathlib import Path
 from urllib.parse import parse_qsl, urlparse
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 from twilio.twiml.voice_response import Connect, VoiceResponse
@@ -20,7 +21,11 @@ from backend.session_manager import (
 
 from backend.conversation_engine import process_message
 
-from voice_agent.twilio_handler import router as twilio_router, is_from_twilio
+from voice_agent.twilio_handler import (
+    router as twilio_router,
+    is_from_twilio,
+    is_local_test
+)
 
 
 # LOAD ENVIRONMENT VARIABLES
@@ -49,6 +54,64 @@ app.add_middleware(
 # CONNECT TWILIO WEBSOCKET ROUTER
 
 app.include_router(twilio_router)
+
+
+# PROTECT PRIVATE ROUTES
+#
+# Requests made on this computer work as before. Requests from the internet
+# (through ngrok) may only reach PUBLIC_PATHS, plus /sessions with the key
+# from VOXA_API_KEY. /ws checks Twilio's signature itself.
+PUBLIC_PATHS = ("/", "/health", "/twiml")
+
+
+def has_api_key(request):
+
+    expected = os.getenv("VOXA_API_KEY") or ""
+    given = request.headers.get("x-voxa-key") or ""
+
+    # compare_digest does not reveal the key through response timing.
+    return bool(expected) and secrets.compare_digest(
+        given.encode("utf-8"),
+        expected.encode("utf-8")
+    )
+
+
+@app.middleware("http")
+async def protect_private_routes(request: Request, call_next):
+
+    path = request.url.path
+
+    # OPTIONS is the browser's permission check. It returns no data.
+    if (
+        path in PUBLIC_PATHS
+        or request.method == "OPTIONS"
+        or is_local_test(request)
+    ):
+        return await call_next(request)
+
+    if path == "/sessions" or path.startswith("/sessions/"):
+
+        if has_api_key(request):
+            return await call_next(request)
+
+        reason = (
+            "missing or wrong X-VOXA-Key header"
+            if os.getenv("VOXA_API_KEY")
+            else "VOXA_API_KEY is not set in .env"
+        )
+        print(f"Blocked internet request to /sessions: {reason}.")
+
+        return JSONResponse(
+            status_code=401,
+            content={"detail": "A valid X-VOXA-Key header is required."}
+        )
+
+    print("Blocked internet request to a local-only route.")
+
+    return JSONResponse(
+        status_code=403,
+        content={"detail": "This route is only available locally."}
+    )
 
 
 # REQUEST MODELS

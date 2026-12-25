@@ -56,32 +56,42 @@ def is_from_twilio(connection, scheme, params):
         print(f"Local test request to {path}: signature check skipped.")
         return True
 
-    def reject(reason):
-        print(f"Rejected request to {path}: {reason}")
-        return False
-
     auth_token = os.getenv("TWILIO_AUTH_TOKEN")
-    public_url = os.getenv("VOXA_PUBLIC_URL")
+    public_url = os.getenv("VOXA_PUBLIC_URL") or ""
+    public_host = urlparse(public_url).netloc
     signature = connection.headers.get("x-twilio-signature")
+
+    # Twilio signs the public address, not the local one.
+    url = f"{scheme}://{public_host}{path}" if public_host else ""
+
+    if url and connection.url.query:
+        url += f"?{connection.url.query}"
+
+    def reject(reason):
+        received_host = (
+            connection.headers.get("x-forwarded-host")
+            or connection.headers.get("host", "")
+        )
+        print(f"Rejected request to {path}: {reason}")
+        print(f"  Expected public URL: {url or '(VOXA_PUBLIC_URL not usable)'}")
+        print(f"  Received URL:        {scheme}://{received_host}{path}")
+        return False
 
     if not auth_token:
         return reject("TWILIO_AUTH_TOKEN is not set in .env.")
 
-    if not public_url:
-        return reject("VOXA_PUBLIC_URL is not set in .env.")
+    if not public_host:
+        return reject(
+            "VOXA_PUBLIC_URL is missing from .env or does not start "
+            "with https://."
+        )
 
     if not signature:
         return reject("there is no X-Twilio-Signature header.")
 
-    # Twilio signs the public address, not the local one.
-    url = f"{scheme}://{urlparse(public_url).netloc}{path}"
-
-    if connection.url.query:
-        url += f"?{connection.url.query}"
-
     if not RequestValidator(auth_token).validate(url, params, signature):
         return reject(
-            f"the signature does not match {url}. Check that "
+            "the signature does not match. Check that "
             "VOXA_PUBLIC_URL matches the Twilio webhook address and that "
             "TWILIO_AUTH_TOKEN belongs to the same account."
         )
