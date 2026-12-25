@@ -1,0 +1,8 @@
+
+.env
+.env.*
+!.env.example
+transcripts/
+__pycache__/
+venv/
+.venv/
