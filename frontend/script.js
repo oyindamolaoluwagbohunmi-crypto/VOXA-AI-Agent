@@ -304,37 +304,31 @@ function showDashboard() {
    7. THEME MANAGEMENT
 ========================================================= */
 
+const THEME_KEY = "voxa-theme-choice";
+
 function initializeTheme() {
 
-    const savedTheme =
-        localStorage.getItem(STORAGE_KEYS.theme) ||
-        "dark";
-
-    applyTheme(savedTheme);
+    // theme-init.js already chose: saved choice, else system setting.
+    applyTheme(document.documentElement.dataset.theme || "dark");
 
 }
 
 
-function applyTheme(theme) {
+function applyTheme(theme, remember = false) {
 
     const isLight = theme === "light";
 
-    document.body.classList.toggle(
-        "light-mode",
-        isLight
-    );
+    document.documentElement.dataset.theme = isLight ? "light" : "dark";
 
-    localStorage.setItem(
-        STORAGE_KEYS.theme,
-        theme
-    );
+    document.body.classList.toggle("light-mode", isLight);
+
+    if (remember) {
+
+        localStorage.setItem(THEME_KEY, theme);
+
+    }
 
     currentPreferences.darkMode = !isLight;
-
-    saveStoredObject(
-        STORAGE_KEYS.preferences,
-        currentPreferences
-    );
 
     updateThemeButtons(isLight);
 
@@ -383,13 +377,18 @@ function toggleTheme() {
         document.body.classList.contains("light-mode");
 
     applyTheme(
-        currentlyLight ? "dark" : "light"
+        currentlyLight ? "dark" : "light",
+        true
     );
 
 }
 
 
 function initializeThemeControls() {
+
+    $$("[data-theme-toggle]").forEach(button => {
+        button.addEventListener("click", toggleTheme);
+    });
 
     [
         "#themeToggle",
@@ -411,7 +410,8 @@ function initializeThemeControls() {
             applyTheme(
                 event.target.checked
                     ? "light"
-                    : "dark"
+                    : "dark",
+                true
             );
 
         }
@@ -426,7 +426,7 @@ function initializeThemeControls() {
 
 const PAGE_TITLES = {
 
-    home: "Overview",
+    home: "Home",
     conversations: "Conversations",
     tasks: "Tasks",
     reminders: "Reminders",
@@ -814,10 +814,14 @@ function enterDemoDashboard(form, formType) {
 
     }
 
+    currentProfile.picture = "";
+
     saveStoredObject(
         STORAGE_KEYS.profile,
         currentProfile
     );
+
+    localStorage.setItem("voxa-auth", "demo");
 
     updateProfileDisplay();
 
@@ -1099,6 +1103,18 @@ function updateProfileDisplay() {
 
         if (element) {
             element.textContent = initials || "V";
+
+            if (currentProfile.picture) {
+
+                const photo = document.createElement("img");
+
+                photo.src = currentProfile.picture;
+                photo.alt = "";
+                photo.referrerPolicy = "no-referrer";
+
+                element.replaceChildren(photo);
+
+            }
         }
 
     });
@@ -1296,7 +1312,7 @@ function initializePreferenceSwitches() {
 
         darkModeSetting: value => {
             currentPreferences.darkMode = !value;
-            applyTheme(value ? "light" : "dark");
+            applyTheme(value ? "light" : "dark", true);
         },
 
         autoLanguageSetting: value => {
@@ -1730,16 +1746,15 @@ function initializeSpeechRecognition() {
 
     recognition.maxAlternatives = 1;
 
-recognition.lang =
-    currentPreferences.autoLanguage
-        ? "en-NG"
-        : (currentPreferences.preferredLanguage || selectedLanguage || "en-US");
+recognition.lang = VoxaLang.recognitionCode();
 
     recognition.onstart = () => {
 
         isListening = true;
 
         setVoxaState("listening");
+
+        VoxaOrb.startMic();
 
     };
 
@@ -1794,6 +1809,16 @@ recognition.lang =
 
         isListening = false;
 
+        if (event.error === "language-not-supported") {
+
+            setReadyState();
+
+            VoxaLang.unsupported();
+
+            return;
+
+        }
+
         if (event.error === "no-speech") {
 
             setReadyState();
@@ -1825,6 +1850,8 @@ recognition.lang =
     };
 
     recognition.onend = () => {
+
+        VoxaOrb.stopMic();
 
         isListening = false;
 
@@ -1864,14 +1891,9 @@ function startListening() {
 
     }
 
-    recognition.lang =
-    currentPreferences.autoLanguage
-        ? "en-NG"
-        : (
-            currentPreferences.preferredLanguage ||
-            selectedLanguage ||
-            "en-US"
-        );
+    if (!VoxaLang.ready()) return;
+
+    recognition.lang = VoxaLang.recognitionCode();
 
     try {
 
@@ -2004,8 +2026,8 @@ function setVoxaState(state) {
 
         ready: "VOXA is ready.",
         listening: "Listening...",
-        thinking: "Understanding your request...",
-        speaking: "VOXA is speaking...",
+        thinking: "Thinking...",
+        speaking: "Speaking...",
         error: "Something went wrong."
 
     };
@@ -2018,6 +2040,12 @@ function setVoxaState(state) {
     });
 
     setText(".demo-status", message);
+
+    setText("#startTalking", {
+        listening: "Stop listening",
+        thinking: "Thinking...",
+        speaking: "Interrupt and speak"
+    }[state] || "Start Talking");
 
     const active =
         ["listening", "thinking", "speaking"].includes(state);
@@ -2160,6 +2188,17 @@ function appendTranscriptMessage(role, message) {
     messageElement.appendChild(paragraph);
 
     transcript.appendChild(messageElement);
+
+    // Show the same message in the landing page voice demo.
+    const landing = $("#landingTranscript");
+
+    if (landing) {
+
+        landing.appendChild(messageElement.cloneNode(true));
+
+        landing.scrollTop = landing.scrollHeight;
+
+    }
 
     transcript.scrollTop = transcript.scrollHeight;
 
@@ -2305,9 +2344,7 @@ async function createVoxaSession() {
 async function sendMessageToBackend(message) {
 
   const activeSession = await createVoxaSession();
-  const language = currentPreferences.autoLanguage
-    ? "auto"
-    : speakingLanguage;
+  const language = VoxaLang.backendValue();
 
 const languageResponse = await fetch(
     `${API_URL}/sessions/${activeSession}/language`,
@@ -2396,11 +2433,7 @@ async function handleUserMessage(message) {
     updateUserMessage(message);
 
 
-    if (currentPreferences.autoLanguage) {
-
-        selectedLanguage = detectLanguage(message);
-
-    }
+    selectedLanguage = VoxaLang.current().speech;
 
     try {
 
@@ -2548,6 +2581,16 @@ function speakText(text, updateStatus = true) {
 
     }
 
+    if (!VoxaLang.canSpeak()) {
+
+        setReadyState();
+
+        return;
+
+    }
+
+    selectedLanguage = VoxaLang.current().speech;
+
     speechGeneration++;
 
     const currentGeneration = speechGeneration;
@@ -2642,7 +2685,7 @@ function speakNextChunk(generation) {
 
             utterance.voice = selectedVoice;
 
-        } else if (languageCode !== "yo") {
+        } else {
 
             const matchingVoice =
                 speechSynthesis.getVoices().find(voice =>
@@ -2679,6 +2722,9 @@ function speakNextChunk(generation) {
 
         setReadyState();
     };
+
+    // Browsers report word positions, not audio, for their own voices.
+    utterance.onboundary = () => VoxaOrb.pulse();
 
     speechSynthesis.speak(utterance);
 }
@@ -2878,6 +2924,10 @@ function initializeSignOut() {
 
         endVoxaSession();
 
+        localStorage.removeItem("voxa-auth");
+
+        window.google?.accounts?.id?.disableAutoSelect();
+
         showAuthentication();
 
         showAuthScreen("signin");
@@ -2968,7 +3018,11 @@ function initializeVoxa() {
 
     setReadyState();
 
-    showPublicWebsite();
+    if (localStorage.getItem("voxa-auth")) {
+        showDashboard();
+    } else {
+        showPublicWebsite();
+    }
 
     console.log("VOXA frontend setup completed.");
 
