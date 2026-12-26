@@ -2702,7 +2702,8 @@ function speakNextChunk(generation) {
     utterance.rate =
         Number(preferences.voiceRate) || 1;
 
-    utterance.pitch = 1.12;
+    utterance.pitch =
+        Number(preferences.voicePitch) || 1.12;
 
     utterance.volume = 1;
 

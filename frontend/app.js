@@ -82,7 +82,10 @@
 
                     row.append(
                         button("Copy", "Copy reply", () => navigator.clipboard.writeText(text)),
-                        button("👍", "Feedback is coming soon"),
+                        button("👍", "Good reply", event => {
+                            VoxaUI.save("voxa-feedback", [...VoxaUI.load("voxa-feedback", []), text].slice(-50));
+                            event.currentTarget.textContent = "👍 Saved";
+                        }),
                         button("🔊", "Play this reply again", () => speakText(text))
                     );
 
@@ -104,6 +107,32 @@
             `${two(Math.floor(seconds / 60))}:${two(seconds % 60)}`;
     }, 1000);
 
+    const readAloud = item => speakText(item.transcript.map(m =>
+        `${m.role === "user" ? "You said" : "VOXA said"}: ${m.message}`).join(". "));
+
+    function download(item) {
+        const link = document.createElement("a");
+        const text = item.transcript.map(m => `${m.role === "user" ? "You" : "VOXA"}: ${m.message}`).join("\n");
+        link.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+        link.download = `voxa-conversation-${item.date.slice(0, 10)}.txt`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    async function remove(item) {
+        if (!confirm("Delete this conversation for everyone who uses this VOXA server?")) return;
+        const response = await fetch(`${API_URL}/conversations/${encodeURIComponent(item.session_id)}`,
+            { method: "DELETE" }).catch(() => null);
+        if (!response?.ok) return showToast("Could not delete that conversation.", "error");
+        load();
+    }
+
+    const options = item => VoxaUI.dialog(title(item), "This conversation:", [
+        ["Read aloud", () => readAloud(item)],
+        ["Download", () => download(item)],
+        ["Delete", () => remove(item)]
+    ]);
+
     /* Conversations page: read-only, from the local backend. */
     const list = document.getElementById("convList");
     const detail = document.getElementById("convDetail");
@@ -113,6 +142,7 @@
     let conversations = [];
     let chip = "all";
     let selected = null;
+    let source = "";
 
     const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
 
@@ -148,6 +178,7 @@
         if (chip === "english" && !(name === "auto" || name.startsWith("en"))) return false;
         if (chip === "pidgin" && !(name.includes("pidgin") || name.startsWith("pcm"))) return false;
         if (!inRange(item, chip)) return false;
+        if (source && item.source !== source) return false;
 
         return !query || words.includes(query);
     }
@@ -169,7 +200,7 @@
 
         const date = new Date(item.date);
         const head = make("div", "db-head");
-        head.append(make("h2", "", title(item)), button("⋯", "More options are coming soon"));
+        head.append(make("h2", "", title(item)), button("⋯", "More options", () => options(item)));
 
         const info = make("p", "db-meta",
             `${language(item)} · ${item.source === "phone" ? "Phone" : "Browser"} · ${clock(date)}`);
@@ -187,14 +218,14 @@
         });
 
         const player = make("div", "db-player");
-        player.append(button("▶", "No audio is recorded"), wave(),
-            make("small", "", "Audio playback: coming soon"));
+        player.append(button("▶", "Read aloud", () => readAloud(item)), wave(),
+            make("small", "", "Read aloud by VOXA. Audio is not recorded."));
 
         const actions = make("div", "db-detail-actions");
         actions.append(
-            button("↻ Replay", "Replay is coming soon"),
-            button("⤓ Download", "Download is coming soon"),
-            button("🗑 Delete", "Delete is coming soon", null, "danger")
+            button("↻ Replay", "Read aloud again", () => readAloud(item)),
+            button("⤓ Download", "Download the transcript", () => download(item)),
+            button("🗑 Delete", "Delete this conversation", () => remove(item), "danger")
         );
 
         detail.append(head, info, meta, chat, player, actions);
@@ -238,8 +269,8 @@
                 if (innerWidth < 1000) detail.scrollIntoView({ behavior: "smooth" });
             });
 
-            card.append(button("▶", "No audio is recorded"), open, wave(),
-                button("⋯", "More options are coming soon"));
+            card.append(button("▶", "Read aloud", () => readAloud(item)), open, wave(),
+                button("⋯", "More options", () => options(item)));
             list.append(card);
 
         });
@@ -274,6 +305,16 @@
 
     app.querySelectorAll('.sidebar-link[data-view="conversations"]').forEach(item =>
         item.addEventListener("click", load));
+
+    const filter = document.getElementById("convFilter");
+
+    filter.addEventListener("click", () => {
+        source = { "": "browser", browser: "phone", phone: "" }[source];
+        filter.textContent = source ? `Filter: ${source}` : "Filter";
+        render();
+    });
+
+    document.addEventListener("voxa:history", load);
 
     search.addEventListener("input", render);
     range.addEventListener("change", render);

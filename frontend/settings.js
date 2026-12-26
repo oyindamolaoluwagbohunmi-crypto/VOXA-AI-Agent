@@ -12,6 +12,8 @@
         const email = String(profile.email || "");
         const google = localStorage.getItem("voxa-auth") === "google";
 
+        document.getElementById("stPhoneChip").textContent = profile.phone || "No phone number";
+        document.getElementById("stPhoneDetail").textContent = profile.phone || "Not added";
         document.getElementById("stName").textContent = profile.name || "VOXA User";
         document.getElementById("stEmail").textContent = email || "No email added";
         document.getElementById("stEmailChip").textContent = email || "No email";

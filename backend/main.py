@@ -7,7 +7,7 @@ from urllib.parse import parse_qsl, urlparse
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -23,7 +23,11 @@ from backend.session_manager import (
 )
 
 from backend.conversation_engine import process_message
-from backend.history import list_conversations, save_browser_conversation
+from backend.history import (
+    delete_conversations,
+    list_conversations,
+    save_browser_conversation
+)
 from backend.speech import AUDIO_TYPES, speak_yoruba, transcribe_yoruba
 
 from voice_agent.twilio_handler import (
@@ -180,7 +184,12 @@ class ChatRequest(BaseModel):
 # HOME
 
 @app.get("/")
-def home():
+def home(request: Request = None):
+
+    # A browser opening the link goes to the app. Other callers get the status.
+    if request and "text/html" in request.headers.get("accept", ""):
+        return RedirectResponse("/app/")
+
     return {
         "message": "Welcome to VOXA!",
         "status": "running"
@@ -416,6 +425,23 @@ async def speak(request: SpeakRequest):
 @app.get("/conversations")
 def past_conversations():
     return {"conversations": list_conversations()}
+
+
+# DELETE SAVED CONVERSATIONS
+# Not in PUBLIC_PATHS, so internet visitors need the access code.
+
+@app.delete("/conversations")
+def clear_conversations():
+    return {"deleted": delete_conversations()}
+
+
+@app.delete("/conversations/{session_id}")
+def delete_conversation(session_id: str):
+
+    if not delete_conversations(session_id):
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+    return {"deleted": 1}
 
 
 # END SESSION

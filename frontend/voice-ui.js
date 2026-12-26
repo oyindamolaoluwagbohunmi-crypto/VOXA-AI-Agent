@@ -133,7 +133,10 @@ const VoxaLang = (() => {
 
                 list.replaceChildren();
 
-                [["Featured", FEATURED], ["All languages", all]].forEach(([title, group]) => {
+                const off = JSON.parse(localStorage.getItem("voxa-hidden-languages") || "[]");
+                const featured = FEATURED.filter(x => x.code === chosen || !off.includes(x.code));
+
+                [["Featured", featured], ["All languages", all.concat(FEATURED.filter(x => !featured.includes(x)))]].forEach(([title, group]) => {
 
                     const matches = group.filter(x => x.name.toLowerCase().includes(query));
 

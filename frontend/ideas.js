@@ -1,4 +1,4 @@
-/* Business Ideas page (design page 7). Sample data: nothing is saved. */
+/* Business Ideas page (design page 7). Samples plus ideas VOXA suggests. */
 (() => {
 
     const grid = document.getElementById("ideaGrid");
@@ -6,7 +6,7 @@
     const search = document.getElementById("ideaSearch");
     const level = document.getElementById("ideaLevel");
 
-    const ideas = [
+    const samples = [
         {
             cat: "food", label: "Food & Drink", tone: "bad", icon: "🍲", score: 92, saved: true,
             title: "Smoky Party Jollof Meal Kits", short: "Smoky Jollof Meal Kits", place: "Food & Drink • Lagos",
@@ -33,7 +33,29 @@
         }
     ];
 
+    const ideas = VoxaUI.load("voxa-ideas", samples);
+    const store = () => VoxaUI.save("voxa-ideas", ideas);
+
     let category = "all";
+    let savedOnly = false;
+
+    function show(title, text) {
+        VoxaUI.dialog(title, text, [["Listen", () => speakText(text)]]);
+    }
+
+    async function consult(button, question, done) {
+        const label = button.textContent;
+        button.disabled = true;
+        button.textContent = "VOXA is thinking…";
+        try { done(await VoxaUI.ask(question)); }
+        catch { showToast("VOXA could not answer just now. Please try again.", "error"); }
+        button.disabled = false;
+        button.textContent = label;
+    }
+
+    const plan = (button, item) => consult(button,
+        `Give a short business plan for "${item.title}" in Nigeria: first steps, costs in naira and a one-line pitch.`,
+        text => show(item.title, text));
 
     function make(tag, className, text) {
         const node = document.createElement(tag);
@@ -85,10 +107,13 @@
         score.append(make("small", "", "Market Potential"), ring,
             make("b", "", item.score >= 90 ? "Very High" : "High"));
 
-        facts.append(score, fact("Startup Cost", item.cost), fact("Time to Launch", item.time));
+        if (item.score) facts.append(score, fact("Startup Cost", item.cost), fact("Time to Launch", item.time));
 
         item.tags.forEach(tag => foot.append(make("span", "bi-tag", tag)));
-        if (item.link) foot.append(action("View Idea →", "Idea details are coming soon", null, "bi-view"));
+        if (item.link) {
+            const view = action("View Idea →", `View ${item.title}`, () => plan(view, item), "bi-view");
+            foot.append(view);
+        }
         foot.append(action("ıılı", `Hear the idea: ${item.title}`,
             () => speakText(`${item.title}. ${item.text}`), "bi-hear"));
 
@@ -104,12 +129,15 @@
 
         const shown = ideas.filter(item =>
             (category === "all" || item.cat === category) &&
-            item.score >= Number(level.value) &&
+            (!item.score || item.score >= Number(level.value)) &&
+            (!savedOnly || item.saved) &&
             `${item.title} ${item.text} ${item.tags.join(" ")}`.toLowerCase().includes(query));
 
         grid.replaceChildren(...shown.map(card));
 
-        if (!shown.length) grid.append(make("p", "db-empty", "No sample ideas match."));
+        if (!shown.length) grid.append(make("p", "db-empty", "No ideas match."));
+
+        store();
 
         const saved = ideas.filter(item => item.saved);
 
@@ -118,7 +146,7 @@
             const words = make("span", "", item.short);
             words.append(make("small", "", item.place));
             row.append(make("i", "", item.icon), words,
-                make("em", "bi-points", `${item.score} Score`));
+                make("em", "bi-points", item.score ? `${item.score} Score` : "New"));
             return row;
         }));
 
@@ -138,7 +166,44 @@
     document.getElementById("ideaSaveAll").addEventListener("click", () => {
         ideas.forEach(item => { item.saved = true; });
         render();
-        showToast("All sample ideas bookmarked until you refresh.");
+        showToast("All ideas bookmarked on this device.");
+    });
+
+    const page = document.querySelector('.dashboard-view[data-view="business-ideas"]');
+    const generate = page.querySelector(".tk-add");
+
+    generate.addEventListener("click", () => {
+        const kind = category === "all" ? ""
+            : ` in ${page.querySelector(`[data-cat="${category}"]`).textContent.trim()}`;
+        consult(generate, `Suggest one new small business idea${kind} for Nigeria. Say only its name, then a full stop, then two sentences about it.`, text => {
+            const clean = text.replace(/[*#"]/g, "").trim();
+            const cut = clean.search(/[.:\n]/);
+            const title = clean.slice(0, cut > 0 ? cut : 60).trim();
+            ideas.unshift({
+                cat: category === "all" ? "services" : category, label: "VOXA idea", tone: "info", icon: "✨",
+                title, short: title, place: "Suggested by VOXA", saved: false, link: true,
+                text: clean.slice(cut > 0 ? cut + 1 : 0).trim(), tags: ["AI suggestion"]
+            });
+            render();
+        });
+    });
+
+    document.getElementById("ideaMore").addEventListener("click", event => {
+        savedOnly = !savedOnly;
+        event.currentTarget.classList.toggle("on", savedOnly);
+        showToast(savedOnly ? "Showing bookmarked ideas only." : "Showing all ideas.");
+        render();
+    });
+
+    document.getElementById("ideaViewAll").addEventListener("click", () =>
+        VoxaUI.dialog("Your saved ideas",
+            ideas.filter(item => item.saved).map(item => `• ${item.title}`).join("\n") || "No saved ideas yet."));
+
+    const coach = document.getElementById("ideaPlan");
+
+    coach.addEventListener("click", () => {
+        const item = ideas.find(idea => idea.saved) || ideas[0];
+        plan(coach, item);
     });
 
     search.addEventListener("input", render);

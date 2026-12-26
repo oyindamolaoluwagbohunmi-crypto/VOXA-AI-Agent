@@ -48,6 +48,29 @@ def call_length(record):
         return None
 
 
+def delete_conversations(session_id=None):
+    """Delete one saved conversation, or all of them. Returns how many."""
+
+    removed = 0
+
+    for path in TRANSCRIPTS_DIR.glob("*.json"):
+
+        try:
+            # The id is compared with file contents, never used as a path.
+            if session_id and json.loads(
+                path.read_text(encoding="utf-8")
+            ).get("session_id") != session_id:
+                continue
+
+            path.unlink()
+            removed += 1
+
+        except (OSError, ValueError, AttributeError):
+            print("A transcript file could not be deleted.")
+
+    return removed
+
+
 def list_conversations(limit=100):
     """Return saved conversations, newest first. Reads files only."""
 

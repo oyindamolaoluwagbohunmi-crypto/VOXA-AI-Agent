@@ -1,4 +1,4 @@
-/* Tasks page (design page 5). Sample data: nothing is saved. */
+/* Tasks page (design page 5). Starts with sample rows; saved on this device. */
 (() => {
 
     const list = document.getElementById("taskList");
@@ -18,7 +18,7 @@
         ({ title, note, priority, offset, time, done });
 
     // The first seven are the rows in the design; the rest complete its totals.
-    const tasks = [
+    const samples = [
         task("Send invoice to Chidi for website project", "Client • via WhatsApp", "", 0, "9:00 AM", true),
         task("Follow up with Mrs. Adeyemi on catering order", "Business • Call at 11:00 AM", "High", 0, "2:00 PM"),
         task("Pay electricity bill (IKEDC)", "Personal • ₦22,500 via bank transfer", "Medium", 0, "5:00 PM"),
@@ -34,6 +34,12 @@
                 task(title, "Business", "", -1 - (i % 3), "3:00 PM", true))
     ];
 
+    // Saved with real dates, so "Today" stays correct tomorrow.
+    const tasks = VoxaUI.load("voxa-tasks",
+        samples.map(item => ({ ...item, due: VoxaUI.iso(item.offset) })));
+
+    const store = () => VoxaUI.save("voxa-tasks", tasks);
+
     const status = item => item.done ? "completed" : item.offset < 0 ? "overdue" : "pending";
     const rank = { High: 0, Medium: 1, Low: 2, "": 3 };
     let tab = "all";
@@ -45,7 +51,25 @@
         return node;
     }
 
+    function add(title) {
+        tasks.unshift({ title, note: "Added by voice", priority: "", due: VoxaUI.iso(), time: "Any time", done: false });
+        render();
+        showToast("Task added.");
+    }
+
+    function menu(item) {
+        const priority = level => [`${level} priority`, () => { item.priority = level; render(); }];
+        VoxaUI.dialog(item.title, "Change this task.", [
+            priority("High"), priority("Medium"), priority("Low"),
+            ["Due tomorrow", () => { item.due = VoxaUI.iso(1); render(); }],
+            ["Delete", () => { tasks.splice(tasks.indexOf(item), 1); render(); }]
+        ]);
+    }
+
     function render() {
+
+        tasks.forEach(item => { item.offset = VoxaUI.daysFrom(item.due); });
+        store();
 
         document.querySelectorAll('[data-view="tasks"] [data-count]').forEach(node => {
             node.textContent = tasks.filter(item => status(item) === node.dataset.count).length;
@@ -92,9 +116,9 @@
                 state === "overdue" ? `⚠ Overdue • ${day(item.offset)}` : `${day(item.offset)} • ${item.time}`));
 
             more.type = "button";
-            more.disabled = true;
-            more.title = "More options are coming soon";
-            more.setAttribute("aria-label", "More options (coming soon)");
+            more.title = "More options";
+            more.setAttribute("aria-label", `More options for "${item.title}"`);
+            more.addEventListener("click", () => menu(item));
 
             row.append(box, words, tags, more);
             list.append(row);
@@ -111,6 +135,9 @@
             item.classList.toggle("on", item === picked));
         render();
     });
+
+    document.querySelector('[data-view="tasks"] .tk-add').addEventListener("click", () =>
+        VoxaUI.dictate("New task", add));
 
     search.addEventListener("input", render);
     sort.addEventListener("change", render);
