@@ -6,6 +6,34 @@ const VoxaSpeaker = (() => {
     let audio = null;
     let noted = false;
 
+    // iPhone only plays sound that starts from a tap. The Yoruba reply arrives
+    // seconds later, so unlock one audio player on the first tap and reuse it.
+    let player = null;
+
+    function unlock() {
+
+        document.removeEventListener("click", unlock, true);
+
+        const silence = new Uint8Array(46);
+        const header = new DataView(silence.buffer);
+        const word = (at, text) => [...text].forEach((c, i) => silence[at + i] = c.charCodeAt(0));
+
+        word(0, "RIFF"); header.setUint32(4, 38, true); word(8, "WAVEfmt ");
+        header.setUint32(16, 16, true); header.setUint16(20, 1, true);
+        header.setUint16(22, 1, true); header.setUint32(24, 8000, true);
+        header.setUint32(28, 16000, true); header.setUint16(32, 2, true);
+        header.setUint16(34, 16, true); word(36, "data"); header.setUint32(40, 2, true);
+
+        player = new Audio(URL.createObjectURL(new Blob([silence], { type: "audio/wav" })));
+        player.play().catch(() => {});
+
+        // The phone's own voice needs the same first tap.
+        window.speechSynthesis?.speak(new SpeechSynthesisUtterance(""));
+
+    }
+
+    if (VOXA_IOS) document.addEventListener("click", unlock, true);
+
     function note(message) {
 
         if (!message && !noted) return;
@@ -88,10 +116,13 @@ const VoxaSpeaker = (() => {
             if (mine !== token) return;
 
             note("");
-            audio = new Audio(url);
+            audio = player || new Audio();
+            audio.src = url;
+            audio.playbackRate = Number(loadStoredObject(STORAGE_KEYS.preferences).voiceRate) || 1;
             audio.onended = () => finish();
 
-            await VoxaOrb.follow(audio);
+            if (player) VoxaOrb.followWav(audio, url).catch(() => {});
+            else await VoxaOrb.follow(audio);
 
             if (mine !== token) return;
 

@@ -1,5 +1,8 @@
 /* Language picker and voice orb, shared by all pages. */
 
+const VOXA_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
 const VoxaLang = (() => {
 
     const FEATURED = [
@@ -267,6 +270,34 @@ const VoxaOrb = (() => {
 
     }
 
+    // iPhone: read the loudness from the .wav file itself, because routing
+    // the sound through an AudioContext can leave it silent there.
+    async function followWav(audio, url) {
+
+        stopMic();
+        wanted = true;
+
+        const file = await (await fetch(url)).arrayBuffer();
+        const rate = new DataView(file).getUint32(24, true);
+        const samples = new Int16Array(file, 44, Math.floor((file.byteLength - 44) / 2));
+
+        if (!wanted) return;
+
+        (function update() {
+
+            const start = Math.floor(audio.currentTime * rate);
+            const part = samples.subarray(start, start + 1024);
+            const loud = Math.sqrt(part.reduce((sum, x) => sum + x * x, 0) / (part.length || 1));
+            const level = audio.paused ? 0 : Math.min(1, loud / 6000);
+
+            draw((i, n) => level * (1 - Math.abs(i - (n - 1) / 2) / n));
+
+            frame = requestAnimationFrame(update);
+
+        })();
+
+    }
+
     async function startMic() {
 
         stopMic();
@@ -300,6 +331,6 @@ const VoxaOrb = (() => {
 
     }
 
-    return { startMic, stopMic, pulse, follow };
+    return { startMic, stopMic, pulse, follow, followWav };
 
 })();

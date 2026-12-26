@@ -1,3 +1,4 @@
+import base64
 import os
 import secrets
 from pathlib import Path
@@ -8,6 +9,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.concurrency import run_in_threadpool
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from twilio.twiml.voice_response import Connect, VoiceResponse
@@ -79,6 +81,31 @@ def has_api_key(request):
     )
 
 
+# Testers on phones or other networks sign in with VOXA_ACCESS_CODE (the
+# browser asks for it). Without a code of 10+ characters this is switched off.
+def access_code():
+
+    code = os.getenv("VOXA_ACCESS_CODE") or ""
+
+    return code if len(code) >= 10 else ""
+
+
+def has_access_code(request):
+
+    code = access_code()
+    scheme, _, value = request.headers.get("authorization", "").partition(" ")
+
+    if not code or scheme.lower() != "basic":
+        return False
+
+    try:
+        _, _, given = base64.b64decode(value).decode("utf-8").partition(":")
+    except ValueError:
+        return False
+
+    return secrets.compare_digest(given.encode("utf-8"), code.encode("utf-8"))
+
+
 @app.middleware("http")
 async def protect_private_routes(request: Request, call_next):
 
@@ -89,6 +116,7 @@ async def protect_private_routes(request: Request, call_next):
         path in PUBLIC_PATHS
         or request.method == "OPTIONS"
         or is_local_test(request)
+        or has_access_code(request)
     ):
         return await call_next(request)
 
@@ -109,12 +137,29 @@ async def protect_private_routes(request: Request, call_next):
             content={"detail": "A valid X-VOXA-Key header is required."}
         )
 
+    if access_code():
+        return JSONResponse(
+            status_code=401,
+            content={"detail": "Enter the VOXA access code."},
+            headers={"WWW-Authenticate": 'Basic realm="VOXA testers"'}
+        )
+
     print("Blocked internet request to a local-only route.")
 
     return JSONResponse(
         status_code=403,
         content={"detail": "This route is only available locally."}
     )
+
+
+# THE APP ITSELF, at /app/, so one HTTPS link serves the pages and the API.
+# Internet visitors need the access code (see above).
+
+app.mount(
+    "/app",
+    StaticFiles(directory=str(BASE_DIR / "frontend"), html=True),
+    name="app"
+)
 
 
 # REQUEST MODELS

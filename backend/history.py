@@ -33,6 +33,21 @@ def save_browser_conversation(session):
         print(f"Could not save the conversation: {type(error).__name__}")
 
 
+def call_length(record):
+    """Seconds a phone call lasted. Browser sessions have no real duration."""
+
+    if not record.get("call_sid"):
+        return None
+
+    try:
+        start = datetime.fromisoformat(record["started_at"].replace("Z", "+00:00"))
+        end = datetime.fromisoformat(record["ended_at"].replace("Z", "+00:00"))
+        return max(0, int((end - start).total_seconds()))
+
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return None
+
+
 def list_conversations(limit=100):
     """Return saved conversations, newest first. Reads files only."""
 
@@ -56,6 +71,7 @@ def list_conversations(limit=100):
                 "date": record["started_at"],
                 "language": record.get("language") or "unknown",
                 "source": "phone" if record.get("call_sid") else "browser",
+                "duration_seconds": call_length(record),
                 "turn_count": sum(m["role"] == "user" for m in messages),
                 "transcript": messages
             })

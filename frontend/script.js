@@ -13,7 +13,9 @@
    1. CONFIGURATION
 ========================================================= */
 
-const API_URL = "http://127.0.0.1:8000";
+// Port 5500 is the separate local page server. Otherwise the backend
+// served this page, so the API is at the same address.
+const API_URL = location.port === "5500" ? "http://127.0.0.1:8000" : location.origin;
 
 const STORAGE_KEYS = {
     theme: "voxa-theme",
@@ -35,7 +37,7 @@ const DEFAULT_PREFERENCES = {
     speakingLanguage: "en-US",
     voiceLanguage: "en-US",
     language: "en-US",
-    voiceRate: 1.05,
+    voiceRate: 1,
     voiceName: "Microsoft Zira - English (United States)",
     darkMode: true,
     autoLanguage: true,
@@ -1903,6 +1905,9 @@ function startListening() {
 
     if (!VoxaLang.ready()) return;
 
+    // iPhone can stop hearing after audio has played, so start fresh.
+    if (VOXA_IOS) initializeSpeechRecognition();
+
     recognition.lang = VoxaLang.recognitionCode();
 
     try {
@@ -2695,7 +2700,7 @@ function speakNextChunk(generation) {
         loadStoredObject(STORAGE_KEYS.preferences);
 
     utterance.rate =
-        Number(preferences.voiceRate) || 1.05;
+        Number(preferences.voiceRate) || 1;
 
     utterance.pitch = 1.12;
 
