@@ -16,7 +16,9 @@
     const clientId = window.VOXA_CONFIG?.googleClientId?.trim();
 
     if (!clientId) {
-        box.textContent = "Google sign-in needs your Client ID in frontend/config.js.";
+        box.classList.add("hidden");
+        document.querySelector(".au-or")?.classList.add("hidden");
+        console.warn("Google sign-in is not configured.");
         return;
     }
 
@@ -64,7 +66,7 @@
     };
 
     script.onerror = () => {
-        box.textContent = "Google sign-in could not load. Check your internet connection.";
+        box.textContent = "Google sign-in is unavailable right now. Please try again.";
     };
 
     document.head.append(script);

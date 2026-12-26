@@ -122,6 +122,7 @@ def save_transcript(call_sid, session):
     record = {
         "call_sid": call_sid,
         "session_id": session["session_id"],
+        "language": session.get("language", "auto"),
         "started_at": session["created_at"],
         "ended_at": ended_at.isoformat(),
         "messages": session["conversation_history"]

@@ -479,6 +479,8 @@ function showPage(pageName) {
 
     currentView = pageName;
 
+    $("#appArea").dataset.page = pageName;
+
     setText(
         "#pageTitle",
         PAGE_TITLES[pageName] || pageName
@@ -1099,9 +1101,7 @@ function updateProfileDisplay() {
         ".profile-avatar"
     ].forEach(selector => {
 
-        const element = $(selector);
-
-        if (element) {
+        $$(selector).forEach(element => {
             element.textContent = initials || "V";
 
             if (currentProfile.picture) {
@@ -1115,7 +1115,7 @@ function updateProfileDisplay() {
                 element.replaceChildren(photo);
 
             }
-        }
+        });
 
     });
 
@@ -1870,6 +1870,16 @@ recognition.lang = VoxaLang.recognitionCode();
 
 function startListening() {
 
+    // Yoruba is recorded and transcribed by the backend instead.
+    if (VoxaLang.current().code === "yo-NG") {
+
+        if (isSpeaking) interruptVoxaAndListen();
+        else if (!isListening && !isThinking) VoxaRecorder.start();
+
+        return;
+
+    }
+
     if (!recognition) {
 
         showToast(
@@ -1917,6 +1927,8 @@ function startListening() {
 ========================================================= */
 
 function interruptVoxaAndListen() {
+
+    VoxaSpeaker.stop();
 
     speechGeneration++;
 
@@ -1975,6 +1987,14 @@ function initializeVoiceButton() {
 
         button.addEventListener("click", () => {
 
+            if (VoxaRecorder.active()) {
+
+                VoxaRecorder.stop();
+
+                return;
+
+            }
+
             if (isListening) {
 
     if (recognition) {
@@ -2025,9 +2045,9 @@ function setVoxaState(state) {
     const statusMessages = {
 
         ready: "VOXA is ready.",
-        listening: "Listening...",
-        thinking: "Thinking...",
-        speaking: "Speaking...",
+        listening: "VOXA listening...",
+        thinking: "VOXA thinking...",
+        speaking: "VOXA speaking...",
         error: "Something went wrong."
 
     };
@@ -2053,13 +2073,13 @@ function setVoxaState(state) {
     const labels = {
 
         ready: [
-            "🎙 Talk to VOXA",
+            "Start Talking",
             "Start a conversation →"
         ],
 
         listening: [
-            "■ Stop listening",
-            "■ Stop listening"
+            "Stop listening",
+            "Stop listening"
         ],
 
         thinking: [
@@ -2068,8 +2088,8 @@ function setVoxaState(state) {
         ],
 
         speaking: [
-            "↻ Speak to VOXA",
-            "↻ Speak to VOXA"
+            "Interrupt and speak",
+            "Interrupt and speak"
         ],
 
         error: [
@@ -2581,7 +2601,18 @@ function speakText(text, updateStatus = true) {
 
     }
 
-    if (!VoxaLang.canSpeak()) {
+    // Yoruba is spoken with a voice made by the backend.
+    if (VoxaLang.current().code === "yo-NG" && !window.voxaMuted) {
+
+        speechSynthesis.cancel();
+
+        VoxaSpeaker.speak(cleanedText);
+
+        return;
+
+    }
+
+    if (window.voxaMuted || !VoxaLang.canSpeak()) {
 
         setReadyState();
 
@@ -2736,6 +2767,8 @@ function speakNextChunk(generation) {
 
 function stopSpeech() {
 
+    VoxaSpeaker.stop();
+
     speechGeneration++;
 
     speechQueue = [];
@@ -2756,6 +2789,8 @@ function stopSpeech() {
 ========================================================= */
 
 function endVoxaSession() {
+
+    VoxaRecorder.cancel();
 
     stopSpeech();
 

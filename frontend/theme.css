@@ -6,6 +6,7 @@
     --accent: color-mix(in srgb, #6C24CC 55%, #FCFCFC);
     --line: color-mix(in srgb, #541CBC 55%, transparent);
     --tint: color-mix(in srgb, #6C24CC 28%, transparent);
+    --ok: #3DDC97; --warn: #FFA24C; --bad: #FF6B7A; --info: #5AA9FF;
     color-scheme: dark;
 }
 html[data-theme="light"] {
@@ -13,12 +14,13 @@ html[data-theme="light"] {
     --accent: #6C24CC;
     --line: color-mix(in srgb, #541CBC 20%, transparent);
     --tint: color-mix(in srgb, #6C24CC 10%, transparent);
+    --ok: #0E7A4E; --warn: #A14E00; --bad: #B4232F; --info: #1D5FB8;
     color-scheme: light;
 }
 html[data-theme] body:not(.dashboard-open) { background: var(--bg); }
 .vx-sprite { position: absolute; }
 .vx-logo { display: block; width: 150px; aspect-ratio: 3813.74 / 1440.49; color: var(--text); }
-.vx-theme { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+.vx-theme { min-height: 36px; padding: 0 12px; flex: none; white-space: nowrap; border-radius: 999px; font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
 .profile-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
 /* Orb: floats and breathes when idle */
@@ -65,5 +67,15 @@ body[data-voxa-state="listening"] .vx-orb, body[data-voxa-state="speaking"] .vx-
 .au-pass button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--accent); }
 .au-card form small { text-align: right; opacity: .75; }
 .au-submit { margin-top: 14px; padding: 13px; border: 0; border-radius: 10px; background: #6C24CC; color: #FCFCFC; font-weight: 700; }
-.au-demo, .au-or { margin: 0; font-size: 12px; text-align: center; opacity: .8; }
+.au-or { margin: 0; font-size: 12px; text-align: center; opacity: .8; }
+.au-demo { margin: 0; font-size: 11px; text-align: center; opacity: .6; }
 #googleButton { min-height: 44px; max-width: 100%; text-align: center; font-size: 13px; }
+
+html[data-theme="dark"] .vx-theme::after { content: "☀ Light"; }
+html[data-theme="light"] .vx-theme::after { content: "☾ Dark"; }
+
+/* Phones: the language list is a sheet that always fits on screen. */
+@media (max-width: 600px) {
+    .vx-lang-panel { position: fixed; top: 12px; left: 12px; right: 12px; bottom: auto; }
+    .vx-lang-list { max-height: 45vh; max-height: 45dvh; }
+}

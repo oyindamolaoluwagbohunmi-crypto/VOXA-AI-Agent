@@ -1,0 +1,68 @@
+"""Saved conversations for the Conversations page (local demo storage).
+
+Files live in transcripts/, which Git ignores because they hold private speech.
+"""
+import json
+from datetime import datetime, timezone
+
+from voice_agent.twilio_handler import TRANSCRIPTS_DIR
+
+
+def save_browser_conversation(session):
+    """Write (or update) the file for one browser voice session."""
+
+    record = {
+        "session_id": session["session_id"],
+        "source": "browser",
+        "language": session.get("language", "auto"),
+        "started_at": session["created_at"],
+        "ended_at": datetime.now(timezone.utc).isoformat(),
+        "messages": session["conversation_history"]
+    }
+
+    try:
+        TRANSCRIPTS_DIR.mkdir(exist_ok=True)
+
+        path = TRANSCRIPTS_DIR / f"web_{session['session_id']}.json"
+        path.write_text(
+            json.dumps(record, ensure_ascii=False, indent=2),
+            encoding="utf-8"
+        )
+
+    except OSError as error:
+        print(f"Could not save the conversation: {type(error).__name__}")
+
+
+def list_conversations(limit=100):
+    """Return saved conversations, newest first. Reads files only."""
+
+    conversations = []
+
+    for path in TRANSCRIPTS_DIR.glob("*.json"):
+
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+
+            messages = [
+                {"role": item["role"], "message": item["message"]}
+                for item in record["messages"]
+            ]
+
+            if not messages:
+                continue
+
+            conversations.append({
+                "session_id": record["session_id"],
+                "date": record["started_at"],
+                "language": record.get("language") or "unknown",
+                "source": "phone" if record.get("call_sid") else "browser",
+                "turn_count": sum(m["role"] == "user" for m in messages),
+                "transcript": messages
+            })
+
+        except (OSError, ValueError, KeyError, TypeError):
+            print("Skipped a transcript file that could not be read.")
+
+    conversations.sort(key=lambda item: item["date"], reverse=True)
+
+    return conversations[:limit]

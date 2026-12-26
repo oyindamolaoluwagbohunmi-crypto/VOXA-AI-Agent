@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="landing.css">
+    <link rel="stylesheet" href="app.css">
 </head>
 
 <body data-voxa-state="ready">
@@ -44,7 +45,7 @@
         </nav>
 
         <div class="lp-nav-actions">
-            <button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode">◐</button>
+            <button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
             <button class="lp-link" data-auth="signin">Sign In</button>
             <button class="lp-btn lp-btn-line" data-auth="signup">Get Started</button>
         </div>
@@ -120,7 +121,8 @@
         <section class="lp-why" id="pricing">
             <span class="lp-eyebrow">PRICING</span>
             <h2>Planned plans. Payments coming soon.</h2>
-            <div class="lp-cards"><article><div><h3>Free</h3><p class="lp-price">₦0 <small>/ month</small></p><p>60 voice minutes / month</p><p>1 language</p><p>Community support</p><p>Basic voice &amp; tasks</p></div></article><article><div><h3>Pro</h3><p class="lp-price">₦7,500 <small>/ month</small></p><p>600 voice minutes / month</p><p>20+ languages</p><p>500 Twilio call minutes</p><p>Advanced voice &amp; priority support</p></div></article><article><div><h3>Business</h3><p class="lp-price">₦15,000 <small>/ month</small></p><p>2,500 voice minutes / month</p><p>50+ languages</p><p>2,000 Twilio call minutes</p><p>Team workspace &amp; API access</p></div></article></div>
+            <div class="lp-cards"><article><div><h3>Free</h3><p class="lp-price">₦0 <small>/ month</small></p><p>For trying VOXA</p><p>✓ 30 browser voice minutes / month</p><p>✓ 5 phone minutes trial total</p><p>✓ Every available language</p><p>✓ Community support</p><p>✓ Basic voice &amp; tasks</p></div></article><article><div><h3>Pro</h3><p class="lp-price">₦7,500 <small>/ month</small></p><p>For everyday productivity</p><p>✓ 300 browser voice minutes / month</p><p>✓ 30 phone minutes / month</p><p>✓ Every available language</p><p>✓ Advanced voice &amp; priority support</p><p>✓ Smart reminders &amp; tasks</p></div></article><article><div><h3>Business</h3><p class="lp-price">₦15,000 <small>/ month</small></p><p>For teams &amp; scale</p><p>✓ 800 browser voice minutes / month</p><p>✓ 75 phone minutes / month</p><p>✓ Every available language</p><p>✓ Team workspace &amp; API access</p><p>✓ Dedicated support</p></div></article></div>
+            <p class="db-note">Extra phone minutes: ₦250/min. Inbound calls only; outbound calls are not included.</p>
         </section>
 
     </main>
@@ -144,7 +146,7 @@
 ===================================================== -->
 
 <div id="authArea" class="hidden">
-    <div class="au-top"><button id="backToWebsite">← Back to website</button><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode">◐</button></div>
+    <div class="au-top"><button id="backToWebsite">← Back to website</button><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button></div>
     <div class="au-card">
         <svg class="vx-logo au-logo" role="img" aria-label="VOXA, the voice that works for you" viewBox="0 0 3813.74 1440.49"><use href="#voxa-logo"/></svg>
 
@@ -179,974 +181,141 @@
      APPLICATION DASHBOARD
 ===================================================== -->
 
-<div id="appArea" class="app-area hidden">
-
-
-    <!-- MOBILE SIDEBAR OVERLAY -->
-
-    <div id="sidebarOverlay" class="sidebar-overlay"></div>
-
-
-    <!-- SIDEBAR -->
-
-    <aside class="sidebar" id="sidebar">
-
-        <div class="sidebar-header">
-
-            <a href="#" class="brand"><svg class="vx-logo" role="img" aria-label="VOXA, the voice that works for you" viewBox="0 0 3813.74 1440.49"><use href="#voxa-logo"/></svg></a>
-
-            <button id="sidebarClose" class="sidebar-close" aria-label="Close sidebar">
-                ×
-            </button>
-
-        </div>
-
-
-        <div class="sidebar-group">
-
-            <span class="sidebar-heading">WORKSPACE</span>
-
-            <button class="sidebar-link active" data-view="home">
-                <span>⌂</span> Home
-            </button>
-
-            <button class="sidebar-link" data-view="conversations">
-                <span>◷</span> Conversations
-            </button>
-
-        </div>
-
-
-        <div class="sidebar-group">
-
-            <span class="sidebar-heading">ACCOUNT</span>
-
-            <button class="sidebar-link" data-view="settings">
-                <span>⚙</span> Settings
-            </button>
-
-        </div>
-
-
-        <div class="sidebar-bottom">
-
-            <button class="sidebar-link" id="logoutButton">
-                <span>↪</span> Sign out
-            </button>
-
-        </div>
-
-    </aside>
-
-
-    <!-- MAIN APPLICATION -->
-
-    <div class="app-main">
-
-
-        <!-- TOPBAR -->
-
-        <header class="app-topbar">
-
-            <div class="topbar-left">
-
-                <button id="menuToggle" class="menu-toggle" aria-label="Open sidebar">
-                    ☰
-                </button>
-
-                <div>
-                    <span class="topbar-breadcrumb">Workspace /</span>
-                    <h2 id="pageTitle">Home</h2>
-                </div>
-
-            </div>
-
-
-            <div class="topbar-right">
-
-                <button class="icon-button" id="themeToggle" aria-label="Toggle theme">
-                    ◐
-                </button>
-
-                <button class="topbar-profile" data-view="settings">
-                    <span class="profile-avatar">U</span>
-                    <span class="topbar-user-name">My Account</span>
-                    <span>⌄</span>
-                </button>
-
-            </div>
-
-        </header>
-
-
-        <!-- PAGE CONTENT -->
-
-        <main class="app-content">
-
-
-            <!-- ==========================================
-                 OVERVIEW
-            =========================================== -->
-
-            <section class="dashboard-view active" data-view="home">
-
-                <div class="welcome-header">
-
-                    <div>
-                        <span class="eyebrow">YOUR PERSONAL WORKSPACE</span>
-                        <h1>Welcome back<span id="welcomeName"></span>.</h1>
-                        <p>What would you like to accomplish today?</p>
-                    </div>
-
-                    <button class="primary-button" id="dashboardStartTalking">
-                        🎙 Talk to VOXA
-                    </button>
-
-                </div>
-
-
-                <div class="dashboard-hero-card">
-
-                    <div class="dashboard-hero-content">
-
-                        <span class="dashboard-status">
-                            <span class="status-dot"></span>
-                            VOXA IS READY
-                        </span>
-
-                        <h2>Just speak.<br>I'll take it from here.</h2>
-
-                        <p>
-                            Your voice-first AI assistant is ready to help.
-                            Start a conversation and tell VOXA what you need.
-                        </p>
-
-                        <button class="primary-button" id="dashboardVoiceButton">
-                            Start a conversation →
-                        </button>
-
-                        <p class="voice-connection-note">
-                            Voice demo available in this browser.
-                        </p>
-
-                    </div>
-
-
-                    <div class="dashboard-orb-area" aria-label="VOXA audio visualizer">
-
-                        <div class="dashboard-orb">
-                            <div class="dashboard-orb-inner">V</div>
-                        </div>
-
-                        <div class="dashboard-waveform" aria-hidden="true">
-                            <span></span><span></span><span></span>
-                            <span></span><span></span><span></span>
-                            <span></span><span></span><span></span>
-                            <span></span><span></span><span></span>
-                        </div>
-
-                        <span class="dashboard-orb-label">VOXA</span>
-                        <span class="dashboard-visualizer-status" id="dashboardVoiceStatus" aria-live="polite">VOXA is ready</span>
-
-                    </div>
-
-                </div>
-
-                <!-- LIVE DASHBOARD TRANSCRIPT -->
-                <section class="content-card dashboard-transcript-card" id="dashboardTranscriptCard" aria-label="Live conversation with VOXA">
-                    <div class="card-heading">
-                        <div>
-                            <h3>Live conversation</h3>
-                            <p>Your words and VOXA's replies will appear here as you speak.</p>
-                        </div>
-                        <span class="transcript-live-indicator"><span class="status-dot"></span> LIVE</span>
-                    </div>
-                    <div class="dashboard-transcript" id="dashboardTranscript" aria-live="polite" aria-relevant="additions text">
-                        <div class="transcript-empty-state" id="transcriptEmptyState">
-                            <span class="transcript-mic-icon">♫</span>
-                            <p>Your conversation will appear here.</p>
-                            <small>Tap “Talk to VOXA” and start speaking naturally.</small>
-                        </div>
-                    </div>
-                    <div class="transcript-interim" id="dashboardInterimTranscript" aria-live="polite"></div>
-                    <div class="transcript-controls">
-                        <span id="dashboardTranscriptHint">Ready when you are.</span>
-                        <button type="button" class="text-button" id="clearDashboardTranscript" title="Clear this live transcript">Clear transcript</button>
-                    </div>
-                </section>      
-
-                                <div class="stats-grid">
-
-                    <article class="stat-card">
-                        <span>Conversations</span>
-                        <strong>0</strong>
-                        <small>Your conversation activity</small>
-                    </article>
-
-                    <article class="stat-card">
-                        <span>Tasks completed</span>
-                        <strong>0</strong>
-                        <small>Your productivity</small>
-                    </article>
-
-                    <article class="stat-card">
-                        <span>Reminders</span>
-                        <strong>0</strong>
-                        <small>Upcoming reminders</small>
-                    </article>
-
-                    <article class="stat-card">
-                        <span>Current plan</span>
-                        <strong>Free</strong>
-                        <small>Explore your plan</small>
-                    </article>
-
-                </div>
-
-
-                <div class="dashboard-two-column">
-
-                    <section class="content-card">
-
-                        <div class="card-heading">
-                            <div>
-                                <h3>Recent conversations</h3>
-                                <p>Your latest interactions with VOXA.</p>
-                            </div>
-
-                            <button data-view="conversations">View all →</button>
-                        </div>
-
-                        <div class="empty-state">
-                            <span>◷</span>
-                            <h4>No conversations yet</h4>
-                            <p>Your conversations will appear here.</p>
-                        </div>
-
-                    </section>
-
-
-                    <section class="content-card">
-
-                        <div class="card-heading">
-                            <div>
-                                <h3>Your tasks</h3>
-                                <p>Keep track of what needs to get done.</p>
-                            </div>
-
-                            <button data-view="tasks">View all →</button>
-                        </div>
-
-                        <div class="empty-state">
-                            <span>✓</span>
-                            <h4>No tasks yet</h4>
-                            <p>Your tasks will appear here.</p>
-                        </div>
-
-                    </section>
-
-                </div>
-
-            </section>
-
-
-            <!-- ==========================================
-                 CONVERSATIONS
-            =========================================== -->
-
-            <section class="dashboard-view" data-view="conversations">
-
-                <div class="page-heading">
-                    <div>
-                        <span class="eyebrow">YOUR VOICE HISTORY</span>
-                        <h1>Conversations</h1>
-                        <p>Review and manage your interactions with VOXA.</p>
-                    </div>
-
-                    <button class="primary-button" id="newConversationButton">
-                        + New conversation
-                    </button>
-                </div>
-
-                <div class="content-card">
-
-                    <div class="toolbar">
-                        <input type="search" placeholder="Search conversations..." id="conversationSearch">
-
-                        <select id="conversationFilter">
-                            <option value="all">All conversations</option>
-                            <option value="recent">Most recent</option>
-                        </select>
-                    </div>
-
-                    <div class="empty-state">
-                        <span>◷</span>
-                        <h3>Your conversations will live here.</h3>
-                        <p>Once you start talking to VOXA, your history will appear here.</p>
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- ==========================================
-                 TASKS
-            =========================================== -->
-
-            <section class="dashboard-view" data-view="tasks">
-
-                <div class="page-heading">
-                    <div>
-                        <span class="eyebrow">STAY PRODUCTIVE</span>
-                        <h1>Tasks</h1>
-                        <p>Organise your activities and keep moving forward.</p>
-                    </div>
-
-                    <button class="primary-button" id="addTaskButton">
-                        + Add task
-                    </button>
-                </div>
-
-                <div class="content-card">
-
-                    <div class="toolbar">
-                        <h3>My tasks</h3>
-
-                        <select id="taskFilter">
-                            <option value="all">All tasks</option>
-                            <option value="pending">Pending</option>
-                            <option value="completed">Completed</option>
-                        </select>
-                    </div>
-
-                    <div class="empty-state">
-                        <span>✓</span>
-                        <h3>No tasks yet</h3>
-                        <p>Your tasks will appear here.</p>
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- ==========================================
-                 REMINDERS
-            =========================================== -->
-
-            <section class="dashboard-view" data-view="reminders">
-
-                <div class="page-heading">
-                    <div>
-                        <span class="eyebrow">NEVER MISS A THING</span>
-                        <h1>Reminders</h1>
-                        <p>Keep important moments and activities on track.</p>
-                    </div>
-
-                    <button class="primary-button" id="addReminderButton">
-                        + New reminder
-                    </button>
-                </div>
-
-                <div class="content-card">
-
-                    <div class="empty-state">
-                        <span>◷</span>
-                        <h3>No reminders yet</h3>
-                        <p>Your scheduled reminders will appear here.</p>
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- ==========================================
-                 PROJECTS
-            =========================================== -->
-
-            <section class="dashboard-view" data-view="projects">
-
-                <div class="page-heading">
-                    <div>
-                        <span class="eyebrow">YOUR IDEAS, ORGANISED</span>
-                        <h1>Projects</h1>
-                        <p>Keep your plans, ideas and ongoing projects together.</p>
-                    </div>
-
-                    <button class="primary-button" id="createProjectButton">
-                        + New project
-                    </button>
-                </div>
-
-                <div class="content-card">
-
-                    <div class="empty-state">
-                        <span>▧</span>
-                        <h3>No projects yet</h3>
-                        <p>Your projects will appear here.</p>
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- ==========================================
-                 VOICE LIBRARY
-            =========================================== -->
-
-            <section class="dashboard-view" data-view="voice-library">
-
-                <div class="page-heading">
-                    <div>
-                        <span class="eyebrow">MAKE VOXA YOURS</span>
-                        <h1>Voice library</h1>
-                        <p>Explore available voices and personalise your experience.</p>
-                    </div>
-                </div>
-
-                <div class="voice-settings-grid">
-
-                    <article class="content-card">
-                        <span class="feature-icon">♫</span>
-                        <h3>Voice selection</h3>
-                        <p>Choose from voices supported by your device and connected services.</p>
-                        <select id="voiceSelection">
-                            <option value="">System default</option>
-                        </select>
-                    </article>
-
-                    <article class="content-card">
-                        <span class="feature-icon">◈</span>
-                        <h3>Speaking speed</h3>
-                        <p>Adjust how quickly VOXA speaks.</p>
-                        <input type="range" id="voiceSpeed" min="0.7" max="1.4" step="0.05" value="1">
-                    </article>
-
-                    <article class="content-card">
-                        <span class="feature-icon">◎</span>
-                        <h3>Voice preview</h3>
-                        <p>Preview your selected voice.</p>
-                        <button class="secondary-button" id="previewVoiceButton">
-                            Preview voice
-                        </button>
-                    </article>
-
-                </div>
-
-            </section>
-
-
-            <!-- ==========================================
-                 ANALYTICS
-            =========================================== -->
-
-            <section class="dashboard-view" data-view="analytics">
-
-                <div class="page-heading">
-                    <div>
-                        <span class="eyebrow">YOUR ACTIVITY</span>
-                        <h1>Analytics</h1>
-                        <p>Understand how you use VOXA.</p>
-                    </div>
-
-                    <select id="analyticsPeriod">
-                        <option>This week</option>
-                        <option>This month</option>
-                        <option>This year</option>
-                    </select>
-                </div>
-
-                <div class="stats-grid">
-
-                    <article class="stat-card">
-                        <span>Total conversations</span>
-                        <strong>0</strong>
-                        <small>All-time activity</small>
-                    </article>
-
-                    <article class="stat-card">
-                        <span>Voice minutes</span>
-                        <strong>0</strong>
-                        <small>Total voice usage</small>
-                    </article>
-
-                    <article class="stat-card">
-                        <span>Tasks completed</span>
-                        <strong>0</strong>
-                        <small>Productivity activity</small>
-                    </article>
-
-                </div>
-
-                <div class="content-card">
-                    <h3>Activity overview</h3>
-                    <div class="empty-state">
-                        <span>▥</span>
-                        <h3>Your analytics will appear here.</h3>
-                        <p>Start using VOXA to build your activity history.</p>
-                    </div>
-                </div>
-
-            </section>
-
-
-            <!-- ==========================================
-                 PROFILE
-            =========================================== -->
-
-            <section class="dashboard-view" data-view="profile">
-
-                <div class="page-heading">
-                    <div>
-                        <span class="eyebrow">YOUR ACCOUNT</span>
-                        <h1>My profile</h1>
-                        <p>Manage your personal information.</p>
-                    </div>
-                </div>
-
-                <div class="content-card profile-card">
-
-                    <div class="profile-avatar-large" id="profileAvatar">U</div>
-
-                    <div>
-                        <h3 id="profileDisplayName">Your name</h3>
-                        <p id="profileDisplayEmail">your@email.com</p>
-                    </div>
-
-                </div>
-
-                <div class="content-card">
-
-                    <h3>Personal information</h3>
-
-                    <form id="profileForm">
-
-                        <div class="form-grid">
-
-                            <div>
-                                <label for="profileName">Full name</label>
-                                <input type="text" id="profileName" placeholder="Your full name">
-                            </div>
-
-                            <div>
-                                <label for="profileEmail">Email address</label>
-                                <input type="email" id="profileEmail" placeholder="Your email address">
-                            </div>
-
-                        </div>
-
-                        <button type="submit" class="primary-button">
-                            Save changes
-                        </button>
-
-                        <p class="form-message" id="profileMessage"></p>
-
-                    </form>
-
-                </div>
-                                </section>
-
-                <!-- ========================================
-                     SETTINGS
-                ========================================= -->
-
-                <section class="dashboard-view" data-view="settings">
-
-                    <div class="page-heading">
-                        <div>
-                            <h1>Settings</h1>
-                            <p>Manage your VOXA experience and preferences.</p>
-                        </div>
-                    </div>
-
-                    <div class="content-card">
-                        <div class="card-heading">
-                            <h2>Appearance</h2>
-                            <p>Personalise how VOXA looks on your device.</p>
-                        </div>
-
-                        <div class="settings-row">
-                            <div>
-                                <h3>Dark mode</h3>
-                                <p>Use a dark appearance across your dashboard.</p>
-                            </div>
-                            <label class="toggle-switch">
-                                <input type="checkbox" id="darkModeSetting">
-                                <span class="toggle-slider"></span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="content-card">
-                        <div class="card-heading">
-                            <h2>Language preferences</h2>
-                            <p>Choose how VOXA communicates with you.</p>
-                        </div>
-
-                        <div class="settings-row">
-                            <div>
-                                <h3>Automatic language detection</h3>
-                                <p>Allow VOXA to recognise the language you speak.</p>
-                            </div>
-                            <label class="toggle-switch">
-                                <input type="checkbox" id="autoLanguageSetting" checked>
-                                <span class="toggle-slider"></span>
-                            </label>
-                        </div>
-
-                        <div class="settings-row">
-                            <div>
-                                <h3>Follow language changes</h3>
-                                <p>Let VOXA switch languages naturally during a conversation.</p>
-                            </div>
-                            <label class="toggle-switch">
-                                <input type="checkbox" id="languageSwitchSetting" checked>
-                                <span class="toggle-slider"></span>
-                            </label>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="preferredLanguage">Preferred language</label>
-                            <select id="preferredLanguage">
-                                <option value="auto">Automatic detection</option>
-                                <option value="en">English</option>
-                                <option value="yo">Yoruba</option>
-                                <option value="pcm">Nigerian Pidgin</option>
-                                <option value="ig">Igbo</option>
-                                <option value="ha">Hausa</option>
-                                <option value="fr">French</option>
-                                <option value="es">Spanish</option>
-                                <option value="pt">Portuguese</option>
-                                <option value="ar">Arabic</option>
-                                <option value="hi">Hindi</option>
-                                <option value="zh">Chinese</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="content-card">
-                        <div class="card-heading">
-                            <h2>Notifications</h2>
-                            <p>Control the notifications you receive.</p>
-                        </div>
-
-                        <div class="settings-row">
-                            <div>
-                                <h3>Notifications</h3>
-                                <p>Receive important account and activity updates.</p>
-                            </div>
-                            <label class="toggle-switch">
-                                <input type="checkbox" id="notificationsSetting" checked>
-                                <span class="toggle-slider"></span>
-                            </label>
-                        </div>
-
-                        <div class="settings-row">
-                            <div>
-                                <h3>Sound effects</h3>
-                                <p>Enable interface sounds and audio feedback.</p>
-                            </div>
-                            <label class="toggle-switch">
-                                <input type="checkbox" id="soundSetting" checked>
-                                <span class="toggle-slider"></span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="content-card">
-                        <div class="card-heading">
-                            <h2>Privacy and security</h2>
-                            <p>Manage your personal information and conversation data.</p>
-                        </div>
-
-                        <div class="settings-row">
-                            <div>
-                                <h3>Save conversation history</h3>
-                                <p>Allow VOXA to keep your conversation history.</p>
-                            </div>
-                            <label class="toggle-switch">
-                                <input type="checkbox" id="saveHistorySetting" checked>
-                                <span class="toggle-slider"></span>
-                            </label>
-                        </div>
-
-                        <div class="settings-row">
-                            <div>
-                                <h3>Personalised experience</h3>
-                                <p>Allow VOXA to use your preferences to improve your experience.</p>
-                            </div>
-                            <label class="toggle-switch">
-                                <input type="checkbox" id="personalisationSetting" checked>
-                                <span class="toggle-slider"></span>
-                            </label>
-                        </div>
-                    </div>
-
-                </section>
-
-
-                <!-- ========================================
-                     BILLING
-                ========================================= -->
-
-                <section class="dashboard-view" data-view="billing">
-
-                    <div class="page-heading">
-                        <div>
-                            <h1>Billing and plans</h1>
-                            <p>Manage your VOXA subscription.</p>
-                        </div>
-                    </div>
-
-                    <div class="content-card current-plan-card">
-                        <div class="card-heading">
-                            <h2>Your current plan</h2>
-                            <p>You are currently using the Free plan.</p>
-                        </div>
-
-                        <div class="current-plan-details">
-                            <div>
-                                <span class="plan-label">CURRENT PLAN</span>
-                                <h2>Free</h2>
-                                <p>Explore VOXA and experience voice-first AI.</p>
-                            </div>
-                            <span class="plan-status">Active</span>
-                        </div>
-                    </div>
-
-                    <div class="billing-plans">
-
-                        <div class="content-card plan-card">
-                            <span class="plan-label">STARTER</span>
-                            <h2>Free</h2>
-                            <p>Get started with VOXA.</p>
-
-                            <ul>
-                                <li>Access to VOXA</li>
-                                <li>Basic voice interactions</li>
-                                <li>Essential dashboard features</li>
-                            </ul>
-
-                            <button class="secondary-button" type="button" disabled>
-                                Current plan
-                            </button>
-                        </div>
-
-                        <div class="content-card plan-card featured-plan">
-                            <span class="plan-label">UPGRADE</span>
-                            <h2>Pro</h2>
-                            <p>More possibilities with VOXA.</p>
-
-                            <ul>
-                                <li>Extended usage</li>
-                                <li>Advanced voice features</li>
-                                <li>More personalisation</li>
-                                <li>Priority access</li>
-                            </ul>
-
-                            <button class="primary-button" type="button" disabled>
-                                Coming soon
-                            </button>
-                        </div>
-
-                        <div class="content-card plan-card">
-                            <span class="plan-label">FOR TEAMS</span>
-                            <h2>Business</h2>
-                            <p>VOXA for teams and organisations.</p>
-
-                            <ul>
-                                <li>Team access</li>
-                                <li>Business-focused features</li>
-                                <li>Expanded usage</li>
-                                <li>Advanced management</li>
-                            </ul>
-
-                            <button class="secondary-button" type="button" disabled>
-                                Coming soon
-                            </button>
-                        </div>
-
-                    </div>
-
-                    <p class="form-message">
-                        Subscription payments will become available when billing is activated.
-                    </p>
-
-                </section>
-
-
-                <!-- ========================================
-                     USAGE
-                ========================================= -->
-
-                <section class="dashboard-view" data-view="usage">
-
-                    <div class="page-heading">
-                        <div>
-                            <h1>Usage</h1>
-                            <p>Keep track of your VOXA activity.</p>
-                        </div>
-                    </div>
-
-                    <div class="dashboard-stats">
-
-                        <div class="stat-card">
-                            <span class="stat-label">PLAN</span>
-                            <h2>Free</h2>
-                            <p>Your current subscription</p>
-                        </div>
-
-                        <div class="stat-card">
-                            <span class="stat-label">CONVERSATIONS</span>
-                            <h2 id="usageConversations">0</h2>
-                            <p>Total conversations</p>
-                        </div>
-
-                        <div class="stat-card">
-                            <span class="stat-label">TASKS</span>
-                            <h2 id="usageTasks">0</h2>
-                            <p>Tasks completed</p>
-                        </div>
-
-                    </div>
-
-                    <div class="content-card">
-                        <div class="card-heading">
-                            <h2>Usage overview</h2>
-                            <p>Your activity and available usage information will appear here.</p>
-                        </div>
-
-                        <div class="empty-state">
-                            <div class="empty-state-icon">
-                                <i class="fa-solid fa-chart-simple"></i>
-                            </div>
-                            <h3>Your usage insights will appear here</h3>
-                            <p>Start using VOXA to build your activity history.</p>
-                        </div>
-                    </div>
-
-                </section>
-
-
-                <!-- ========================================
-                     HELP AND SUPPORT
-                ========================================= -->
-
-                <section class="dashboard-view" data-view="help">
-
-                    <div class="page-heading">
-                        <div>
-                            <h1>Help and support</h1>
-                            <p>Find answers and get help with VOXA.</p>
-                        </div>
-                    </div>
-
-                    <div class="content-card">
-                        <div class="card-heading">
-                            <h2>Frequently asked questions</h2>
-                            <p>Some things you might want to know.</p>
-                        </div>
-
-                        <div class="faq-list">
-
-                            <details class="faq-item">
-                                <summary>What is VOXA?</summary>
-                                <p>
-                                    VOXA is a multilingual, voice-first AI agent
-                                    designed to help you get things done through
-                                    natural conversations.
-                                </p>
-                            </details>
-
-                            <details class="faq-item">
-                                <summary>How do I speak to VOXA?</summary>
-                                <p>
-                                    You can use the voice features available in
-                                    your dashboard. VOXA is also designed to be
-                                    accessible through ordinary telephone calls
-                                    once its phone service is configured.
-                                </p>
-                            </details>
-
-                            <details class="faq-item">
-                                <summary>Can VOXA speak different languages?</summary>
-                                <p>
-                                    VOXA is designed to understand and communicate
-                                    in multiple languages, including English,
-                                    Yoruba and Nigerian Pidgin.
-                                </p>
-                            </details>
-
-                            <details class="faq-item">
-                                <summary>Can I change VOXA's voice?</summary>
-                                <p>
-                                    You can explore available voice options in
-                                    the Voice Library.
-                                </p>
-                            </details>
-
-                            <details class="faq-item">
-                                <summary>Is VOXA free?</summary>
-                                <p>
-                                    VOXA includes a Free plan. Additional paid
-                                    plans will become available when subscriptions
-                                    are activated.
-                                </p>
-                            </details>
-
-                        </div>
-                    </div>
-
-                    <div class="content-card">
-                        <div class="card-heading">
-                            <h2>Contact support</h2>
-                            <p>Send us a message if you need assistance.</p>
-                        </div>
-
-                        <form id="supportForm">
-
-                            <div class="form-group">
-                                <label for="supportSubject">Subject</label>
-                                <input
-                                    type="text"
-                                    id="supportSubject"
-                                    placeholder="What do you need help with?"
-                                    required
-                                >
-                            </div>
-
-                            <div class="form-group">
-                                <label for="supportMessage">Your message</label>
-                                <textarea
-                                    id="supportMessage"
-                                    rows="5"
-                                    placeholder="Describe the issue you're experiencing..."
-                                    required
-                                ></textarea>
-                            </div>
-
-                            <button type="submit" class="primary-button">
-                                Send message
-                            </button>
-
-                            <p class="form-message" id="supportFormMessage"></p>
-
-                        </form>
-                    </div>
-
-                </section>
-
-            </main>
-
-        </div>
-
-    </div>
-
-
-    <!-- ========================================
+<div id="appArea" class="db hidden" data-page="home">
+<div id="sidebarOverlay" class="db-overlay"></div>
+<aside id="sidebar" class="db-side">
+<button id="sidebarClose" class="db-close" aria-label="Close sidebar">×</button>
+<a href="#" class="db-logo"><svg class="vx-logo" role="img" aria-label="VOXA, the voice that works for you" viewBox="0 0 3813.74 1440.49"><use href="#voxa-logo"/></svg></a>
+<nav><button class="sidebar-link active" data-view="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button class="sidebar-link" data-view="conversations"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z M8 10h.01M12 10h.01M16 10h.01"/></svg><span>Conversations</span></button><button class="sidebar-link" data-view="tasks"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M8 12l3 3 5-6"/></svg><span>Tasks</span></button><button class="sidebar-link" data-view="reminders"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg><span>Reminders</span></button><button class="sidebar-link" data-view="business-ideas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6 M10 21h4 M12 3a6 6 0 0 1 4 10.5L15 15H9l-1-1.5A6 6 0 0 1 12 3z"/></svg><span>Business Ideas</span></button><button class="sidebar-link" data-view="call"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span>Call</span></button><button class="sidebar-link" data-view="billing"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z M3 10h18"/></svg><span>Billing</span></button><button class="sidebar-link" data-view="settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Settings</span></button></nav>
+<div class="db-promo db-pro"><strong>✦ VOXA Pro</strong><p>Unlock advanced voice &amp; productivity</p><button data-goto="billing">Upgrade</button></div>
+<div class="db-promo db-usage"><strong>Usage</strong><p>Free plan: 30 browser voice min / month<br>Minute tracking is coming soon.</p><button data-goto="billing">Upgrade Plan →</button></div>
+<div class="db-user"><span class="profile-avatar">V</span><span><b class="topbar-user-name">My Account</b><small id="sidebarUserEmail"></small></span>
+<button id="userMore" aria-label="Account menu" aria-expanded="false">⋯</button>
+<div id="userMenu" class="hidden"><button data-goto="settings">Settings</button><button id="logoutButton">Sign out</button></div></div>
+</aside>
+<main class="db-main"><section class="dashboard-view active" data-view="home">
+<header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+<div><h1 data-greeting>Good day</h1><p>Here's what's happening with VOXA today.</p></div>
+<div class="db-tools"><input type="search" class="db-search" placeholder="Search anything..." disabled title="Search is coming soon" aria-label="Search anything... (coming soon)"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
+<button class="db-round" disabled title="Notifications are coming soon" aria-label="Notifications (coming soon)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
+<button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header>
+<div class="db-home">
+<div class="db-center">
+<div class="db-stage"><div class="vx-orb db-orb" aria-hidden="true"><svg viewBox="0 0 600 300">
+<defs><radialGradient id="dbSphere"><stop offset="0" stop-color="#14042C" stop-opacity=".55"/><stop offset=".72" stop-color="#541CBC" stop-opacity=".75"/><stop offset=".94" stop-color="#6C24CC"/><stop offset="1" stop-color="#6C24CC" stop-opacity=".25"/></radialGradient></defs>
+<circle cx="300" cy="150" r="132" fill="url(#dbSphere)"/><g class="db-swirl"><ellipse cx="300" cy="150" rx="118" ry="80" transform="rotate(0 300 150)"/><ellipse cx="300" cy="150" rx="111" ry="87" transform="rotate(31 300 150)"/><ellipse cx="300" cy="150" rx="104" ry="94" transform="rotate(62 300 150)"/><ellipse cx="300" cy="150" rx="97" ry="101" transform="rotate(93 300 150)"/><ellipse cx="300" cy="150" rx="90" ry="108" transform="rotate(124 300 150)"/><ellipse cx="300" cy="150" rx="83" ry="115" transform="rotate(155 300 150)"/></g>
+<circle class="vx-ring" cx="300" cy="150" r="144" fill="none" stroke="#6C24CC" stroke-width="4" stroke-dasharray="150 900" stroke-linecap="round"/>
+<g class="db-wave"><rect class="vx-bar" x="42.0" y="146.1" width="3.4" height="7.9" rx="1.7"/><rect class="vx-bar" x="50.5" y="144.8" width="3.4" height="10.3" rx="1.7"/><rect class="vx-bar" x="59.0" y="145.3" width="3.4" height="9.5" rx="1.7"/><rect class="vx-bar" x="67.5" y="143.9" width="3.4" height="12.2" rx="1.7"/><rect class="vx-bar" x="76.0" y="144.0" width="3.4" height="11.9" rx="1.7"/><rect class="vx-bar" x="84.5" y="142.8" width="3.4" height="14.4" rx="1.7"/><rect class="vx-bar" x="93.0" y="142.2" width="3.4" height="15.5" rx="1.7"/><rect class="vx-bar" x="101.5" y="141.6" width="3.4" height="16.8" rx="1.7"/><rect class="vx-bar" x="110.0" y="139.8" width="3.4" height="20.4" rx="1.7"/><rect class="vx-bar" x="118.5" y="140.6" width="3.4" height="18.9" rx="1.7"/><rect class="vx-bar" x="127.0" y="136.8" width="3.4" height="26.4" rx="1.7"/><rect class="vx-bar" x="135.5" y="139.8" width="3.4" height="20.4" rx="1.7"/><rect class="vx-bar" x="144.0" y="133.4" width="3.4" height="33.2" rx="1.7"/><rect class="vx-bar" x="152.5" y="138.0" width="3.4" height="24.0" rx="1.7"/><rect class="vx-bar" x="161.0" y="129.9" width="3.4" height="40.2" rx="1.7"/><rect class="vx-bar" x="169.5" y="133.4" width="3.4" height="33.1" rx="1.7"/><rect class="vx-bar" x="178.0" y="126.8" width="3.4" height="46.4" rx="1.7"/><rect class="vx-bar" x="186.5" y="128.0" width="3.4" height="44.1" rx="1.7"/><rect class="vx-bar" x="195.0" y="124.5" width="3.4" height="51.0" rx="1.7"/><rect class="vx-bar" x="203.5" y="122.0" width="3.4" height="56.0" rx="1.7"/><rect class="vx-bar" x="212.0" y="123.5" width="3.4" height="53.1" rx="1.7"/><rect class="vx-bar" x="220.5" y="116.1" width="3.4" height="67.8" rx="1.7"/><rect class="vx-bar" x="229.0" y="124.0" width="3.4" height="52.0" rx="1.7"/><rect class="vx-bar" x="237.5" y="111.1" width="3.4" height="77.8" rx="1.7"/><rect class="vx-bar" x="246.0" y="126.0" width="3.4" height="47.9" rx="1.7"/><rect class="vx-bar" x="254.5" y="107.7" width="3.4" height="84.5" rx="1.7"/><rect class="vx-bar" x="263.0" y="121.2" width="3.4" height="57.6" rx="1.7"/><rect class="vx-bar" x="271.5" y="106.5" width="3.4" height="87.0" rx="1.7"/><rect class="vx-bar" x="280.0" y="115.3" width="3.4" height="69.4" rx="1.7"/><rect class="vx-bar" x="288.5" y="107.7" width="3.4" height="84.6" rx="1.7"/><rect class="vx-bar" x="297.0" y="110.6" width="3.4" height="78.8" rx="1.7"/><rect class="vx-bar" x="305.5" y="111.1" width="3.4" height="77.7" rx="1.7"/><rect class="vx-bar" x="314.0" y="107.8" width="3.4" height="84.4" rx="1.7"/><rect class="vx-bar" x="322.5" y="116.3" width="3.4" height="67.4" rx="1.7"/><rect class="vx-bar" x="331.0" y="107.3" width="3.4" height="85.3" rx="1.7"/><rect class="vx-bar" x="339.5" y="122.5" width="3.4" height="55.0" rx="1.7"/><rect class="vx-bar" x="348.0" y="109.2" width="3.4" height="81.6" rx="1.7"/><rect class="vx-bar" x="356.5" y="126.5" width="3.4" height="46.9" rx="1.7"/><rect class="vx-bar" x="365.0" y="113.1" width="3.4" height="73.9" rx="1.7"/><rect class="vx-bar" x="373.5" y="124.9" width="3.4" height="50.1" rx="1.7"/><rect class="vx-bar" x="382.0" y="118.3" width="3.4" height="63.4" rx="1.7"/><rect class="vx-bar" x="390.5" y="124.9" width="3.4" height="50.3" rx="1.7"/><rect class="vx-bar" x="399.0" y="124.2" width="3.4" height="51.7" rx="1.7"/><rect class="vx-bar" x="407.5" y="126.2" width="3.4" height="47.6" rx="1.7"/><rect class="vx-bar" x="416.0" y="129.9" width="3.4" height="40.1" rx="1.7"/><rect class="vx-bar" x="424.5" y="128.6" width="3.4" height="42.7" rx="1.7"/><rect class="vx-bar" x="433.0" y="135.1" width="3.4" height="29.9" rx="1.7"/><rect class="vx-bar" x="441.5" y="131.8" width="3.4" height="36.5" rx="1.7"/><rect class="vx-bar" x="450.0" y="139.2" width="3.4" height="21.6" rx="1.7"/><rect class="vx-bar" x="458.5" y="135.1" width="3.4" height="29.8" rx="1.7"/><rect class="vx-bar" x="467.0" y="140.6" width="3.4" height="18.8" rx="1.7"/><rect class="vx-bar" x="475.5" y="138.2" width="3.4" height="23.5" rx="1.7"/><rect class="vx-bar" x="484.0" y="141.4" width="3.4" height="17.2" rx="1.7"/><rect class="vx-bar" x="492.5" y="140.9" width="3.4" height="18.2" rx="1.7"/><rect class="vx-bar" x="501.0" y="142.4" width="3.4" height="15.2" rx="1.7"/><rect class="vx-bar" x="509.5" y="143.0" width="3.4" height="13.9" rx="1.7"/><rect class="vx-bar" x="518.0" y="143.4" width="3.4" height="13.1" rx="1.7"/><rect class="vx-bar" x="526.5" y="144.6" width="3.4" height="10.9" rx="1.7"/><rect class="vx-bar" x="535.0" y="144.4" width="3.4" height="11.1" rx="1.7"/><rect class="vx-bar" x="543.5" y="145.6" width="3.4" height="8.8" rx="1.7"/><rect class="vx-bar" x="552.0" y="145.3" width="3.4" height="9.5" rx="1.7"/></g></svg></div>
+<p class="db-status"><span class="db-dot"></span><span class="assistant-status" role="status">VOXA is ready.</span></p>
+<div class="db-actions"><button class="db-talk" id="dashboardStartTalking">Start Talking</button>
+<span class="db-side-actions"><button class="db-round" id="muteVoice" aria-pressed="false" aria-label="Mute VOXA's voice" title="Mute VOXA's voice"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12"/></svg></button>
+<button class="db-round" id="fullStage" aria-label="Full screen" title="Full screen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></span></div>
+<div data-lang-picker></div><div class="vx-notice hidden" data-lang-notice role="alert"></div></div>
+<div class="db-card db-transcript">
+<div class="db-head"><h2><span class="db-rec"></span> Live Transcript</h2><span><time id="liveTimer">00:00</time> <button id="clearDashboardTranscript">Clear</button></span></div>
+<div id="dashboardTranscript" aria-live="polite"><div class="transcript-empty-state" id="transcriptEmptyState">Your words and VOXA's replies appear here. Tap Start Talking.</div></div>
+<div id="dashboardInterimTranscript" class="transcript-interim" aria-live="polite"></div>
+<span id="dashboardTranscriptHint" class="hidden"></span></div>
+</div>
+<aside class="db-right">
+<div class="db-card"><div class="db-head"><h2>Today's Tasks <b class="db-chip">Demo</b></h2><button data-goto="tasks">View All ›</button></div><ul class="db-tasks"><li><input type="checkbox" checked disabled aria-label="Finish client proposal"><span>Finish client proposal</span><em>Work</em><time>10:00 AM</time></li><li><input type="checkbox" checked disabled aria-label="Review Q3 budget"><span>Review Q3 budget</span><em>Finance</em><time>1:00 PM</time></li><li><input type="checkbox"  disabled aria-label="Gym session"><span>Gym session</span><em>Personal</em><time>6:00 PM</time></li><li><input type="checkbox"  disabled aria-label="Call design team"><span>Call design team</span><em>Team</em><time>7:30 PM</time></li></ul></div>
+<div class="db-card"><div class="db-head"><h2>Upcoming Reminders <b class="db-chip">Demo</b></h2><button data-goto="reminders">View All ›</button></div><ul class="db-rem"><li><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></i><span>Team meeting with Sarah<small>Today, 3:00 PM</small></span></li><li><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2"/></svg></i><span>Pay electricity bill<small>Tomorrow, 9:00 AM</small></span></li><li><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z M4 10h16M8 3v5M16 3v5"/></svg></i><span>Dentist appointment<small>Tomorrow, 11:30 AM</small></span></li></ul></div>
+<div class="db-card"><div class="db-head"><h2>Quick Actions</h2></div><div class="db-quick">
+<button disabled class="q-food"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 6 0 0 1 16 0z M4 15h16 M6 19h12"/></svg>Order Food<small>Coming soon</small></button>
+<button disabled class="q-skill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M5 21a7 7 0 0 1 14 0"/></svg>Find Skill<small>Coming soon</small></button>
+<button disabled class="q-book"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z M4 10h16M8 3v5M16 3v5"/></svg>Book Appointment<small>Coming soon</small></button>
+<button class="q-ask" id="askQuestion"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4z M10 9a2 2 0 1 1 3 2l-1 1 M12 15h.01"/></svg>Ask Question<small>By voice</small></button></div></div>
+</aside></div></section><section class="dashboard-view" data-view="conversations">
+<header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+<div><h1>Conversations</h1><p>History · View and manage your past voice conversations.</p></div>
+<div class="db-tools"><input type="search" class="db-search" placeholder="Search anything..." disabled title="Search is coming soon" aria-label="Search anything... (coming soon)"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
+<button class="db-round" disabled title="Notifications are coming soon" aria-label="Notifications (coming soon)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
+<button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header>
+<div class="db-conv">
+<div>
+<div class="db-bar"><button class="db-pill" disabled title="Coming soon">Filter</button><select id="convTime" aria-label="Time range"><option value="all">All time</option><option value="today">Today</option><option value="week">This week</option></select></div>
+<input type="search" id="convSearch" class="db-search" placeholder="Search conversations, titles or transcripts..." aria-label="Search conversations">
+<div class="db-bar"><span id="convChips"><button class="db-pill on" data-chip="all">All</button><button class="db-pill" data-chip="today">Today</button><button class="db-pill" data-chip="week">This week</button><button class="db-pill" data-chip="english">English</button><button class="db-pill" data-chip="pidgin">Pidgin</button></span><span id="convCount"></span></div>
+<div id="convList" aria-live="polite"></div></div>
+<div class="db-card db-detail" id="convDetail"></div>
+</div></section><section class="dashboard-view" data-view="tasks"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+<div><h1>Tasks</h1><p>Stay on top of what matters. VOXA will remind you.</p></div>
+<div class="db-tools"><input type="search" class="db-search" id="taskSearch" placeholder="Search tasks..." aria-label="Search tasks"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
+<button class="db-round" disabled title="Notifications are coming soon" aria-label="Notifications (coming soon)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
+<button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header>
+<div class="tk-bar"><p><b class="db-chip">Demo</b> Sample tasks. Changes are not saved.</p>
+<button class="tk-add" disabled title="Adding tasks is coming soon">+ Add Task <small>Coming soon</small></button></div>
+<div class="tk-stats">
+<div class="tk-stat pending"><i>◷</i><div>Pending<strong data-count="pending">0</strong><small>tasks to do</small></div></div>
+<div class="tk-stat completed"><i>✓</i><div>Completed<strong data-count="completed">0</strong><small>this week</small></div></div>
+<div class="tk-stat overdue"><i>!</i><div>Overdue<strong data-count="overdue">0</strong><small>needs attention</small></div></div>
+</div>
+<div class="db-card">
+<div class="tk-tools"><div id="taskTabs" role="group" aria-label="Filter tasks">
+<button class="db-pill on" data-tab="all">All</button><button class="db-pill" data-tab="pending">Pending <b data-count="pending">0</b></button><button class="db-pill" data-tab="completed">Completed <b data-count="completed">0</b></button><button class="db-pill" data-tab="overdue">Overdue <b class="bad" data-count="overdue">0</b></button></div>
+<div><select id="taskSort" aria-label="Sort tasks"><option value="due">Sort: Due date</option><option value="priority">Sort: Priority</option></select>
+<button class="db-pill" disabled title="Calendar view is coming soon" aria-label="Calendar view (coming soon)">📅</button></div></div>
+<div id="taskList" aria-live="polite"></div></div>
+</section><section class="dashboard-view" data-view="reminders"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+<div><h1>Reminders</h1><p>Voice reminders that keep you on track, your way.</p></div>
+<div class="db-tools"><input type="search" class="db-search" id="remSearch" placeholder="Search reminders..." aria-label="Search reminders"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
+<button class="db-round" disabled title="Notifications are coming soon" aria-label="Notifications (coming soon)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
+<button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header>
+<div class="rm-layout"><div class="rm-main">
+<div class="db-card rm-stats">
+<div><strong>12</strong>Total Reminders</div><div><strong>3</strong>Today</div><div><strong>6</strong>This Week</div><div><strong id="remVoice">8</strong>Voice On</div>
+<button class="tk-add" disabled title="Creating reminders is coming soon">+ Create Reminder <small>Soon</small></button></div>
+<p class="rm-demo"><b class="db-chip">Demo</b> Sample reminders. They will not alert you, and changes are not saved.</p>
+<div id="remList" aria-live="polite"></div></div>
+<aside class="db-right">
+<div class="db-card"><div class="db-head"><h2>🎙 Voice Reminder</h2><b class="db-chip">Coming soon</b></div>
+<p><b>How it works</b></p><p>VOXA will call and remind you out loud at the exact time, even if your phone is locked.</p>
+<div class="rm-sample"><button class="db-round" id="remPlay" aria-label="Play a sample reminder" title="Play a sample reminder">▶</button><span class="db-mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
+<div class="db-card rm-quick"><div class="db-head"><h2>✦ Quick Add</h2><b class="db-chip">Coming soon</b></div>
+<input disabled placeholder="e.g. Remind me to drink water at 3 PM" aria-label="Reminder (coming soon, by voice)">
+<div class="rm-pair"><button disabled>📅 Today</button><button disabled>🕒 3:00 PM</button></div>
+<button disabled>🔁 Never ▾</button>
+<label><span><b>Voice reminder</b><small>Let VOXA speak this reminder</small></span><input type="checkbox" class="rm-switch" checked disabled></label>
+<button class="rm-go" disabled>Add Reminder</button></div>
+<div class="db-card rm-never"><i>🔔</i><div><b>Never miss what matters.</b><p>Set it once. VOXA will remind you with your voice.</p></div></div>
+</aside></div>
+</section><section class="dashboard-view" data-view="business-ideas"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+<div><h1>Business Ideas <span class="bi-spark" aria-hidden="true">✦</span></h1><p>AI-powered ideas tailored to Nigeria. Turn inspiration into income.</p></div>
+<div class="db-tools"><input type="search" class="db-search" id="ideaSearch" placeholder="Search ideas..." aria-label="Search ideas"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
+<button class="db-round" disabled title="Notifications are coming soon" aria-label="Notifications (coming soon)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
+<button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header>
+<div class="tk-bar"><p><b class="db-chip">Demo</b> Sample ideas and figures, not market research. Bookmarks are not saved.</p>
+<div class="bi-actions"><button class="tk-add" disabled title="Generating ideas is coming soon">✨ Generate New Idea <small>Soon</small></button>
+<button class="db-pill" id="ideaSaveAll">Save All</button></div></div>
+<div class="db-bar"><div id="ideaCats" role="group" aria-label="Idea categories"><button class="db-pill on" data-cat="all">All Ideas</button><button class="db-pill" data-cat="food">🍴 Food &amp; Drink</button><button class="db-pill" data-cat="tech">&lt;/&gt; Tech &amp; Digital</button><button class="db-pill" data-cat="fashion">👕 Fashion &amp; Beauty</button><button class="db-pill" data-cat="farming">🌱 Farming &amp; Agro</button><button class="db-pill" data-cat="services">🧰 Services</button><button class="db-pill" data-cat="retail">🛍 Retail &amp; E-commerce</button></div>
+<div><select id="ideaLevel" aria-label="Market potential"><option value="80">Market Potential: High</option><option value="90">Market Potential: Very High</option></select>
+<button class="db-pill" disabled title="More filters are coming soon" aria-label="More filters (coming soon)">⚙</button></div></div>
+<div class="rm-layout">
+<div id="ideaGrid" aria-live="polite"></div>
+<aside class="db-right">
+<div class="db-card"><div class="db-head"><h2>🔖 Your Saved Ideas</h2><button disabled title="Coming soon">View All ›</button></div>
+<p class="bi-sub">Ideas you bookmarked for later.</p><ul class="db-rem" id="ideaSaved"></ul></div>
+<div class="db-card"><div class="db-head"><h2>🔥 Trending in Nigeria</h2><b class="db-chip">Demo</b></div>
+<p class="bi-sub">Popular this week</p><ul class="bi-trend"><li><i>1</i><span>Home Cleaning on Demand<small>Services • Abuja</small></span><em>↗ +24%</em></li><li><i>2</i><span>Custom Ankara Fashion Studio<small>Fashion • Lagos</small></span><em>+18%</em></li><li><i>3</i><span>Mobile Solar Repairs<small>Tech • Nationwide</small></span><em>+12%</em></li></ul></div>
+<div class="db-card bi-coach"><h2>✨ VOXA AI Coach</h2><p><b>Want a business plan for any idea?</b></p><p>Let VOXA turn this idea into steps, costs and a pitch.</p>
+<button disabled>Create My Plan → <small>Coming soon</small></button></div>
+</aside></div>
+</section><section class="dashboard-view" data-view="call"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+<div><h1>Call VOXA</h1><p>This page is next to be built to the design.</p></div>
+<div class="db-tools"><input type="search" class="db-search" placeholder="Search anything..." disabled title="Search is coming soon" aria-label="Search anything... (coming soon)"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
+<button class="db-round" disabled title="Notifications are coming soon" aria-label="Notifications (coming soon)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
+<button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header><div class="db-card db-soon"><h2>Call VOXA: coming soon</h2></div></section><section class="dashboard-view" data-view="billing"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+<div><h1>Billing & Pricing</h1><p>This page is next to be built to the design.</p></div>
+<div class="db-tools"><input type="search" class="db-search" placeholder="Search anything..." disabled title="Search is coming soon" aria-label="Search anything... (coming soon)"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
+<button class="db-round" disabled title="Notifications are coming soon" aria-label="Notifications (coming soon)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
+<button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header><div class="db-card db-soon"><h2>Billing & Pricing: coming soon</h2><div class="lp-cards"><article><div><h3>Free</h3><p class="lp-price">₦0 <small>/ month</small></p><p>For trying VOXA</p><p>✓ 30 browser voice minutes / month</p><p>✓ 5 phone minutes trial total</p><p>✓ Every available language</p><p>✓ Community support</p><p>✓ Basic voice &amp; tasks</p><button class="db-pill" disabled>Coming soon</button></div></article><article><div><h3>Pro</h3><p class="lp-price">₦7,500 <small>/ month</small></p><p>For everyday productivity</p><p>✓ 300 browser voice minutes / month</p><p>✓ 30 phone minutes / month</p><p>✓ Every available language</p><p>✓ Advanced voice &amp; priority support</p><p>✓ Smart reminders &amp; tasks</p><button class="db-pill" disabled>Coming soon</button></div></article><article><div><h3>Business</h3><p class="lp-price">₦15,000 <small>/ month</small></p><p>For teams &amp; scale</p><p>✓ 800 browser voice minutes / month</p><p>✓ 75 phone minutes / month</p><p>✓ Every available language</p><p>✓ Team workspace &amp; API access</p><p>✓ Dedicated support</p><button class="db-pill" disabled>Coming soon</button></div></article></div><p class="db-note">Extra phone minutes: ₦250/min. Inbound calls only; outbound calls are not included.</p></div></section><section class="dashboard-view" data-view="settings"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+<div><h1>Settings</h1><p>This page is next to be built to the design.</p></div>
+<div class="db-tools"><input type="search" class="db-search" placeholder="Search anything..." disabled title="Search is coming soon" aria-label="Search anything... (coming soon)"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
+<button class="db-round" disabled title="Notifications are coming soon" aria-label="Notifications (coming soon)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
+<button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header><div class="db-card db-soon"><h2>Settings: coming soon</h2></div></section></main>
+</div>
+
+<!-- ========================================
          TOAST NOTIFICATIONS
     ========================================= -->
 
@@ -1160,7 +329,13 @@
     <script src="config.js"></script>
     <script src="voice-ui.js"></script>
     <script src="script.js"></script>
+    <script src="recorder.js"></script>
+    <script src="speaker.js"></script>
     <script src="auth.js"></script>
+    <script src="app.js"></script>
+    <script src="tasks.js"></script>
+    <script src="reminders.js"></script>
+    <script src="ideas.js"></script>
 
 </body>
 </html>

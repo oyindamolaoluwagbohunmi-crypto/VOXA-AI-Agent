@@ -35,6 +35,15 @@ say honestly that you cannot do it yet.
 
 def build_instruction(language="auto"):
 
+    if language and language.lower() == "yoruba":
+
+        return VOICE_INSTRUCTION + (
+            "\nThe caller is speaking Yoruba. Their words come from imperfect "
+            "speech recognition and may be misspelled, so work out the meaning "
+            "from how they sound. Reply in simple Yoruba. If the meaning is "
+            "unclear, ask one short question in Yoruba instead of guessing."
+        )
+
     if language and language.lower() != "auto":
 
         return VOICE_INSTRUCTION + (

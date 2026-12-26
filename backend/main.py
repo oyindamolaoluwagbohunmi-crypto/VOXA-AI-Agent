@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from twilio.twiml.voice_response import Connect, VoiceResponse
@@ -20,6 +21,8 @@ from backend.session_manager import (
 )
 
 from backend.conversation_engine import process_message
+from backend.history import list_conversations, save_browser_conversation
+from backend.speech import AUDIO_TYPES, speak_yoruba, transcribe_yoruba
 
 from voice_agent.twilio_handler import (
     router as twilio_router,
@@ -293,7 +296,81 @@ def chat_with_voxa(session_id: str, request: ChatRequest):
             detail=result["error"]
         )
 
+    save_browser_conversation(get_session(session_id))
+
     return result
+
+
+# YORUBA SPEECH TO TEXT
+# Not in PUBLIC_PATHS, so internet requests are refused.
+
+MAX_AUDIO_BYTES = 5 * 1024 * 1024
+
+
+@app.post("/transcribe")
+async def transcribe(request: Request):
+
+    content_type = request.headers.get("content-type", "").split(";")[0].strip()
+    extension = AUDIO_TYPES.get(content_type)
+
+    if not extension:
+        raise HTTPException(status_code=415, detail="This audio type is not supported.")
+
+    audio = await request.body()
+
+    if not audio:
+        raise HTTPException(status_code=400, detail="The recording was empty.")
+
+    if len(audio) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="The recording is too long.")
+
+    try:
+        text = await run_in_threadpool(transcribe_yoruba, audio, extension)
+
+    except Exception as error:
+        print(f"Yoruba transcription failed: {type(error).__name__}")
+        raise HTTPException(
+            status_code=502,
+            detail="Yoruba transcription is unavailable right now. Please try again."
+        )
+
+    return {"text": text}
+
+
+# YORUBA TEXT TO SPEECH
+# Not in PUBLIC_PATHS, so internet requests are refused.
+
+class SpeakRequest(BaseModel):
+    text: str
+
+
+@app.post("/speak")
+async def speak(request: SpeakRequest):
+
+    text = request.text.strip()
+
+    if not text or len(text) > 1500:
+        raise HTTPException(status_code=400, detail="Text must be 1 to 1500 characters.")
+
+    try:
+        audio = await run_in_threadpool(speak_yoruba, text)
+
+    except Exception as error:
+        print(f"Yoruba voice failed: {type(error).__name__}")
+        raise HTTPException(
+            status_code=502,
+            detail="The Yoruba voice is unavailable right now."
+        )
+
+    return Response(content=audio, media_type="audio/wav")
+
+
+# PAST CONVERSATIONS (read-only)
+# Not in PUBLIC_PATHS, so internet requests are refused.
+
+@app.get("/conversations")
+def past_conversations():
+    return {"conversations": list_conversations()}
 
 
 # END SESSION

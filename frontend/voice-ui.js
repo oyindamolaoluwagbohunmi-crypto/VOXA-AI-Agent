@@ -227,6 +227,46 @@ const VoxaOrb = (() => {
 
     }
 
+    // Move the bars with whatever sound the source carries.
+    function animate(source) {
+
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 128;
+        source.connect(analyser);
+
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        (function update() {
+
+            analyser.getByteFrequencyData(data);
+
+            // Low voice frequencies go in the middle bars.
+            draw((i, n) => data[1 + (Math.abs(i - (n - 1) / 2) / n * 48 | 0)] / 255);
+
+            frame = requestAnimationFrame(update);
+
+        })();
+
+        return analyser;
+
+    }
+
+    // Follow audio that VOXA plays.
+    async function follow(audio) {
+
+        stopMic();
+
+        const output = context = new AudioContext();
+
+        await Promise.race([output.resume(), new Promise(done => setTimeout(done, 300))]);
+
+        // If the browser blocks audio processing, play without the moving bars.
+        if (output !== context || output.state !== "running") return;
+
+        animate(output.createMediaElementSource(audio)).connect(output.destination);
+
+    }
+
     async function startMic() {
 
         stopMic();
@@ -242,22 +282,7 @@ const VoxaOrb = (() => {
             stream = media;
             context = new AudioContext();
 
-            const analyser = context.createAnalyser();
-            analyser.fftSize = 128;
-            context.createMediaStreamSource(stream).connect(analyser);
-
-            const data = new Uint8Array(analyser.frequencyBinCount);
-
-            (function update() {
-
-                analyser.getByteFrequencyData(data);
-
-                // Low voice frequencies go in the middle bars.
-                draw((i, n) => data[1 + Math.abs(i - (n - 1) / 2) * 3 | 0] / 255);
-
-                frame = requestAnimationFrame(update);
-
-            })();
+            animate(context.createMediaStreamSource(stream));
 
         } catch (error) {
 
@@ -275,6 +300,6 @@ const VoxaOrb = (() => {
 
     }
 
-    return { startMic, stopMic, pulse };
+    return { startMic, stopMic, pulse, follow };
 
 })();
