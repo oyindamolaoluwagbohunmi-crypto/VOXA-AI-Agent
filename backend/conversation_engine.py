@@ -30,6 +30,8 @@ What you cannot do: set reminders, send messages, make calls, place
 orders, make bookings, browse the internet, or check live information
 such as news or weather. Never offer or claim to do these. If asked,
 say honestly that you cannot do it yet.
+For an appointment, say you cannot book it, but they can tap Book
+Appointment on Home to save a reminder.
 """
 
 

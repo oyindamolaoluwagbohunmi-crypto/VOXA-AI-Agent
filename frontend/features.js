@@ -185,6 +185,13 @@
                     `${day === 0 ? "Today" : day === 1 ? "Tomorrow" : r.due}, ${r.time}`));
                 return item;
             }));
+        [["homeTasks", "No tasks for today."], ["homeReminders", "No upcoming reminders."]].forEach(([id, text]) => {
+            if ($id(id).children.length) return;
+            const item = document.createElement("li");
+            item.className = "db-empty";
+            item.textContent = text;
+            $id(id).append(item);
+        });
     }
 
     document.addEventListener("voxa:data", home);

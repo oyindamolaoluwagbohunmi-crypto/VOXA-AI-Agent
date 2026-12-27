@@ -151,6 +151,19 @@
     words.addEventListener("click", listen);
     document.querySelector('[data-view="reminders"] .tk-add').addEventListener("click", listen);
 
+    // Home "Book Appointment": saves a reminder only. Nothing is booked.
+    document.querySelector("[data-appointment]").addEventListener("click", () => VoxaUI.dialog(
+        "Appointment reminder",
+        "VOXA will only remind you. It does not book the appointment or contact anyone.",
+        [["Continue", () => {
+            document.querySelector('.sidebar-link[data-view="reminders"]').click();
+            VoxaUI.dictate("Say what the appointment is", text => {
+                heard(text);
+                words.value = `Appointment: ${text}`;
+                showToast("Now check the date and time, then add the reminder.");
+            });
+        }]]));
+
     document.getElementById("remAdd").addEventListener("click", () => {
 
         if (!words.value) return listen();
@@ -161,10 +174,13 @@
             repeat: repeat.value, voice: document.getElementById("remSpeak").checked,
             icon: "🔔", tone: "accent"
         });
+        const appointment = words.value.startsWith("Appointment: ");
         words.value = "";
         window.Notification?.requestPermission?.();
         render();
-        showToast("Reminder added. VOXA alerts you while the app is open.");
+        showToast(appointment
+            ? "Reminder saved. This is not a booking, so contact them yourself."
+            : "Reminder added. VOXA alerts you while the app is open.");
 
     });
 
