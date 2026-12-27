@@ -1,4 +1,4 @@
-/* Tasks page (design page 5). Starts with sample rows; saved on this device. */
+/* Tasks page (design page 5). Starts empty; saved on this device. */
 (() => {
 
     const list = document.getElementById("taskList");
@@ -14,29 +14,28 @@
         return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
     }
 
-    const task = (title, note, priority, offset, time, done = false) =>
-        ({ title, note, priority, offset, time, done });
-
-    // The first seven are the rows in the design; the rest complete its totals.
-    const samples = [
-        task("Send invoice to Chidi for website project", "Client • via WhatsApp", "", 0, "9:00 AM", true),
-        task("Follow up with Mrs. Adeyemi on catering order", "Business • Call at 11:00 AM", "High", 0, "2:00 PM"),
-        task("Pay electricity bill (IKEDC)", "Personal • ₦22,500 via bank transfer", "Medium", 0, "5:00 PM"),
-        task("Record voice note for new blog post", "Content • “How to grow small business in Lagos”", "Low", 1, "10:00 AM"),
-        task("Call Mama to confirm weekend visit", "Family • +234 803 123 4567", "High", 1, "4:00 PM"),
-        task("Upload NEPA meter photo for landlord", "Home • Rent document", "Medium", 4, "12:00 PM"),
-        task("Submit market research for jollof business idea", "Business Ideas • Draft due", "High", -4, "5:00 PM"),
-        task("Renew shop signboard permit", "Business • Local council", "Medium", -2, "12:00 PM"),
-        task("Buy data bundle for the office router", "Home • Monthly", "Low", 5, "9:00 AM"),
-        ...["Confirm supplier delivery", "Update price list", "Reply to client email",
-            "Book generator service", "Post weekend offer", "Review sales notes",
-            "Send thank-you message"].map((title, i) =>
-                task(title, "Business", "", -1 - (i % 3), "3:00 PM", true))
+    // Samples saved by earlier versions are removed; your own tasks stay.
+    const oldSamples = [
+        "Send invoice to Chidi for website project",
+        "Follow up with Mrs. Adeyemi on catering order",
+        "Pay electricity bill (IKEDC)",
+        "Record voice note for new blog post",
+        "Call Mama to confirm weekend visit",
+        "Upload NEPA meter photo for landlord",
+        "Submit market research for jollof business idea",
+        "Renew shop signboard permit",
+        "Buy data bundle for the office router",
+        "Confirm supplier delivery",
+        "Update price list",
+        "Reply to client email",
+        "Book generator service",
+        "Post weekend offer",
+        "Review sales notes",
+        "Send thank-you message",
     ];
 
-    // Saved with real dates, so "Today" stays correct tomorrow.
-    const tasks = VoxaUI.load("voxa-tasks",
-        samples.map(item => ({ ...item, due: VoxaUI.iso(item.offset) })));
+    const tasks = VoxaUI.load("voxa-tasks", [])
+        .filter(item => item.note === "Added by voice" || !oldSamples.includes(item.title));
 
     const store = () => VoxaUI.save("voxa-tasks", tasks);
 
@@ -86,7 +85,7 @@
 
         list.replaceChildren();
 
-        if (!shown.length) list.append(make("p", "db-empty", "No tasks match."));
+        if (!shown.length) list.append(make("p", "db-empty", tasks.length ? "No tasks match." : "Nothing here yet. Tap Add Task and say your first one."));
 
         shown.forEach(item => {
 

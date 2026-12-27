@@ -12,23 +12,8 @@
 
     const short = offset => date(offset).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
-    const reminder = (group, icon, tone, title, offset, time, repeat, voice) =>
-        ({ group, icon, tone, title, offset, time, repeat, voice });
-
-    const samples = [
-        reminder("Today", "🛒", "accent", "Buy suya for family dinner", 0, "6:30 PM", "Never", true),
-        reminder("Today", "📱", "info", "Call Mama to wish her happy birthday", 0, "7:00 PM", "Every year", true),
-        reminder("Today", "🏦", "warn", "Transfer rent to landlord", 0, "8:00 PM", "Monthly", false),
-        reminder("Tomorrow", "💼", "ok", "Submit proposal to Chidi at 10:00 AM", 1, "10:00 AM", "Never", true),
-        reminder("Tomorrow", "🏋", "bad", "Gym session with Tunde", 1, "6:00 AM", "Weekdays", true),
-        reminder("This Week", "✈", "info", "Book flight to Abuja for conference", 3, "9:00 AM", "Never"),
-        reminder("This Week", "💊", "accent", "Take malaria medication after food", 4, "8:00 PM", "Daily"),
-        reminder("This Week", "👥", "warn", "NEPA bill payment — Ikeja office", 6, "12:00 PM", "Never")
-    ];
-
-    // Samples never alert. Reminders you add do, while VOXA is open.
-    const reminders = VoxaUI.load("voxa-reminders", samples.map((item, id) =>
-        ({ ...item, id, sample: true, due: VoxaUI.iso(item.offset) })));
+    // Samples saved by earlier versions are removed; your own reminders stay.
+    const reminders = VoxaUI.load("voxa-reminders", []).filter(item => !item.sample);
 
     const store = () => VoxaUI.save("voxa-reminders", reminders);
 
@@ -130,7 +115,7 @@
 
         });
 
-        if (!list.children.length) list.append(make("p", "db-empty", "No reminders match."));
+        if (!list.children.length) list.append(make("p", "db-empty", reminders.length ? "No reminders match." : "Nothing here yet. Tap Create Reminder and say your first one."));
 
         document.dispatchEvent(new Event("voxa:data"));
 
@@ -196,7 +181,7 @@
 
         const now = new Date().toTimeString().slice(0, 5);
 
-        reminders.filter(item => !item.sample && !item.fired &&
+        reminders.filter(item => !item.fired &&
             item.due === VoxaUI.iso() && item.at <= now).forEach(item => {
 
             VoxaUI.dialog("Reminder", item.title);
