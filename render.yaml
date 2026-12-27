@@ -15,7 +15,7 @@ services:
       - key: VOXA_AI_MODE
         value: multi
       - key: VOXA_PROVIDER_ORDER
-        value: gemini,openai,groq
+        value: groq,openai,gemini
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
       - key: VOXA_SESSION_SECRET

@@ -1840,12 +1840,12 @@ recognition.lang = VoxaLang.recognitionCode();
 
         }
 
-        if (event.error === "not-allowed") {
+        if (["not-allowed", "service-not-allowed", "audio-capture"].includes(event.error)) {
 
             setVoxaState("error");
 
             showToast(
-                "Please allow microphone access in your browser.",
+                `Microphone unavailable (${event.error}). Check microphone access in your browser.`,
                 "error"
             );
 
