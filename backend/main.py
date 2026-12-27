@@ -1,4 +1,3 @@
-import base64
 import os
 import secrets
 from pathlib import Path
@@ -22,6 +21,7 @@ from backend.session_manager import (
     end_session
 )
 
+from backend import auth
 from backend.conversation_engine import process_message
 from backend.history import (
     delete_conversations,
@@ -67,10 +67,17 @@ app.include_router(twilio_router)
 
 # PROTECT PRIVATE ROUTES
 #
-# Requests made on this computer work as before. Requests from the internet
-# (through ngrok) may only reach PUBLIC_PATHS, plus /sessions with the key
-# from VOXA_API_KEY. /ws checks Twilio's signature itself.
-PUBLIC_PATHS = ("/", "/health", "/twiml")
+# Requests made on this computer work as before. Requests from the internet may
+# only reach PUBLIC_PATHS and the pages under /app/, plus the app's own API once
+# signed in with Google (or /sessions with the key from VOXA_API_KEY).
+# /ws checks Twilio's signature itself.
+PUBLIC_PATHS = (
+    "/", "/health", "/twiml",
+    "/auth/google", "/auth/me", "/auth/logout"
+)
+
+# What a signed-in visitor may use, and which of those cost AI credit.
+USER_PATHS = ("sessions", "conversations", "transcribe", "speak")
 
 
 def has_api_key(request):
@@ -85,79 +92,61 @@ def has_api_key(request):
     )
 
 
-# Testers on phones or other networks sign in with VOXA_ACCESS_CODE (the
-# browser asks for it). Without a code of 10+ characters this is switched off.
-def access_code():
-
-    code = os.getenv("VOXA_ACCESS_CODE") or ""
-
-    return code if len(code) >= 10 else ""
-
-
-def has_access_code(request):
-
-    code = access_code()
-    scheme, _, value = request.headers.get("authorization", "").partition(" ")
-
-    if not code or scheme.lower() != "basic":
-        return False
-
-    try:
-        _, _, given = base64.b64decode(value).decode("utf-8").partition(":")
-    except ValueError:
-        return False
-
-    return secrets.compare_digest(given.encode("utf-8"), code.encode("utf-8"))
-
-
 @app.middleware("http")
 async def protect_private_routes(request: Request, call_next):
 
     path = request.url.path
+    request.state.user = None
 
     # OPTIONS is the browser's permission check. It returns no data.
+    # /app holds only the pages themselves, never data.
     if (
         path in PUBLIC_PATHS
+        or path == "/app"
+        or path.startswith("/app/")
         or request.method == "OPTIONS"
         or is_local_test(request)
-        or has_access_code(request)
     ):
         return await call_next(request)
 
-    if path == "/sessions" or path.startswith("/sessions/"):
+    parts = path.split("/") + ["", ""]
+    user = auth.read_user(request)
 
-        if has_api_key(request):
-            return await call_next(request)
+    if user and parts[1] in USER_PATHS:
 
-        reason = (
-            "missing or wrong X-VOXA-Key header"
-            if os.getenv("VOXA_API_KEY")
-            else "VOXA_API_KEY is not set in .env"
-        )
-        print(f"Blocked internet request to /sessions: {reason}.")
+        # A voice session belongs to the account that started it.
+        if parts[1] == "sessions" and parts[2]:
+            session = get_session(parts[2])
 
-        return JSONResponse(
-            status_code=401,
-            content={"detail": "A valid X-VOXA-Key header is required."}
-        )
+            if not session or session.get("owner") != user["sub"]:
+                return JSONResponse(
+                    status_code=404,
+                    content={"detail": "Session not found"}
+                )
 
-    if access_code():
-        return JSONResponse(
-            status_code=401,
-            content={"detail": "Enter the VOXA access code."},
-            headers={"WWW-Authenticate": 'Basic realm="VOXA testers"'}
-        )
+        costs_credit = path.endswith("/chat") or parts[1] in ("transcribe", "speak")
 
-    print("Blocked internet request to a local-only route.")
+        if costs_credit and not auth.within_daily_limit(user):
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "You have reached today's VOXA limit."}
+            )
+
+        request.state.user = user
+
+        return await call_next(request)
+
+    if parts[1] == "sessions" and has_api_key(request):
+        return await call_next(request)
 
     return JSONResponse(
-        status_code=403,
-        content={"detail": "This route is only available locally."}
+        status_code=401,
+        content={"detail": "Please sign in with Google."}
     )
 
 
 # THE APP ITSELF, at /app/, so one HTTPS link serves the pages and the API.
-# Internet visitors need the access code (see above).
+# The pages are public; the data behind them needs a signed-in account.
 
 app.mount(
     "/app",
@@ -194,6 +183,58 @@ def home(request: Request = None):
         "message": "Welcome to VOXA!",
         "status": "running"
     }
+
+
+# SIGN IN WITH GOOGLE (online app)
+
+class GoogleSignIn(BaseModel):
+    credential: str
+
+
+@app.post("/auth/google")
+def sign_in(data: GoogleSignIn):
+
+    if not auth.client_id() or not auth.secret():
+        raise HTTPException(status_code=503, detail="Sign-in is not set up yet.")
+
+    try:
+        user = auth.verify_google(data.credential)
+
+    except Exception as error:
+        print(f"Google sign-in failed: {type(error).__name__}")
+        raise HTTPException(status_code=401, detail="Google sign-in failed.")
+
+    response = JSONResponse({"email": user["email"]})
+    response.set_cookie(
+        auth.COOKIE,
+        auth.make_cookie(user),
+        max_age=auth.LIFETIME,
+        httponly=True,
+        secure=True,
+        samesite="lax"
+    )
+
+    return response
+
+
+@app.get("/auth/me")
+def who_am_i(request: Request):
+
+    user = auth.read_user(request)
+
+    if not user:
+        raise HTTPException(status_code=401, detail="Not signed in.")
+
+    return {"email": user["email"]}
+
+
+@app.post("/auth/logout")
+def sign_out():
+
+    response = JSONResponse({"signed_out": True})
+    response.delete_cookie(auth.COOKIE)
+
+    return response
 
 
 # HEALTH CHECK
@@ -264,9 +305,12 @@ async def twiml_endpoint(request: Request):
 # CREATE SESSION
 
 @app.post("/sessions")
-def start_session(user_id: str = None):
+def start_session(request: Request, user_id: str = None):
 
     session_id = create_session(user_id)
+
+    if request.state.user:
+        get_session(session_id)["owner"] = request.state.user["sub"]
 
     return {
         "message": "VOXA session created successfully",
@@ -356,7 +400,7 @@ def chat_with_voxa(session_id: str, request: ChatRequest):
 
 
 # YORUBA SPEECH TO TEXT
-# Not in PUBLIC_PATHS, so internet requests are refused.
+# Internet visitors must be signed in.
 
 MAX_AUDIO_BYTES = 5 * 1024 * 1024
 
@@ -392,7 +436,7 @@ async def transcribe(request: Request):
 
 
 # YORUBA TEXT TO SPEECH
-# Not in PUBLIC_PATHS, so internet requests are refused.
+# Internet visitors must be signed in.
 
 class SpeakRequest(BaseModel):
     text: str
@@ -420,25 +464,35 @@ async def speak(request: SpeakRequest):
 
 
 # PAST CONVERSATIONS (read-only)
-# Not in PUBLIC_PATHS, so internet requests are refused.
+# A signed-in account sees only its own. This computer sees everything.
+
+def visible_to(request):
+
+    user = request.state.user
+
+    if not user:
+        return {}
+
+    return {"owner": user["sub"], "with_calls": auth.is_owner(user)}
+
 
 @app.get("/conversations")
-def past_conversations():
-    return {"conversations": list_conversations()}
+def past_conversations(request: Request):
+    return {"conversations": list_conversations(**visible_to(request))}
 
 
 # DELETE SAVED CONVERSATIONS
-# Not in PUBLIC_PATHS, so internet visitors need the access code.
+# Only what the account can see can be deleted.
 
 @app.delete("/conversations")
-def clear_conversations():
-    return {"deleted": delete_conversations()}
+def clear_conversations(request: Request):
+    return {"deleted": delete_conversations(**visible_to(request))}
 
 
 @app.delete("/conversations/{session_id}")
-def delete_conversation(session_id: str):
+def delete_conversation(session_id: str, request: Request):
 
-    if not delete_conversations(session_id):
+    if not delete_conversations(session_id, **visible_to(request)):
         raise HTTPException(status_code=404, detail="Conversation not found")
 
     return {"deleted": 1}

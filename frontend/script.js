@@ -770,6 +770,12 @@ function initializeAuthNavigation() {
 
 function enterDemoDashboard(form, formType) {
 
+    // Online, only a verified Google account can use VOXA.
+    if (VOXA_ONLINE) {
+        showToast("Please use Continue with Google to sign in.", "error");
+        return;
+    }
+
     let name = "";
     let email = "";
 
@@ -2964,6 +2970,7 @@ function initializeSignOut() {
         if (!confirmed) return;
 
         endVoxaSession();
+        voxaSignOut();
 
         localStorage.removeItem("voxa-auth");
 

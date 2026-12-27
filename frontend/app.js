@@ -120,7 +120,7 @@
     }
 
     async function remove(item) {
-        if (!confirm("Delete this conversation for everyone who uses this VOXA server?")) return;
+        if (!confirm("Delete this conversation?")) return;
         const response = await fetch(`${API_URL}/conversations/${encodeURIComponent(item.session_id)}`,
             { method: "DELETE" }).catch(() => null);
         if (!response?.ok) return showToast("Could not delete that conversation.", "error");

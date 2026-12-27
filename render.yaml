@@ -18,7 +18,9 @@ services:
         value: gemini,openai,groq
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
-      - key: VOXA_ACCESS_CODE
+      - key: VOXA_SESSION_SECRET
+        generateValue: true
+      - key: VOXA_OWNER_EMAIL
         sync: false
       - key: GEMINI_API_KEY
         sync: false

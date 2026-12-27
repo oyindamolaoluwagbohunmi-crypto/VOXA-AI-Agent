@@ -1,6 +1,6 @@
 /* Continue with Google (Google Identity Services) and password show/hide.
-   The Google details are read in the browser for display only.
-   TODO: verify the ID token on the backend before trusting it. */
+   Online, the backend verifies Google's token before anything opens.
+   The details read here are for display only. */
 (() => {
 
     document.querySelectorAll("[data-show-password]").forEach(button => {
@@ -22,11 +22,35 @@
         return;
     }
 
-    function signedIn({ credential }) {
+    async function signedIn({ credential }) {
+
+        if (VOXA_ONLINE) {
+            const response = await fetch(`${API_URL}/auth/google`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ credential })
+            }).catch(() => null);
+
+            if (!response?.ok) {
+                return showToast("Google sign-in did not work. Please try again.", "error");
+            }
+        }
 
         const part = credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
         const bytes = Uint8Array.from(atob(part), c => c.charCodeAt(0));
         const user = JSON.parse(new TextDecoder().decode(bytes));
+
+        // A different person on this device must not see the last one's data.
+        const last = localStorage.getItem("voxa-owner");
+        const changed = last && last !== user.email;
+        localStorage.setItem("voxa-owner", user.email);
+
+        if (changed) {
+            ["voxa-tasks", "voxa-reminders", "voxa-ideas", "voxa-feedback",
+                "voxa-minutes", "voxa-joined", "voxa-session-id"]
+                .forEach(key => localStorage.removeItem(key));
+            currentProfile.phone = "";
+        }
 
         Object.assign(currentProfile, {
             name: user.name || user.email,
@@ -37,6 +61,10 @@
         saveStoredObject(STORAGE_KEYS.profile, currentProfile);
         localStorage.setItem("voxa-auth", "google");
         updateProfileDisplay();
+
+        // Reload so no page keeps the previous person's lists in memory.
+        if (changed) return location.reload();
+
         showDashboard();
 
     }

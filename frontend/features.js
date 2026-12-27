@@ -73,21 +73,22 @@
 
     /* Privacy */
     on("stClear", async () => {
-        if (!confirm("Delete ALL saved transcripts on this server, including other testers'?")) return;
+        if (!confirm("Delete all your saved conversations?")) return;
         const response = await fetch(`${API_URL}/conversations`, { method: "DELETE" }).catch(() => null);
         showToast(response?.ok ? "History cleared." : "Could not clear the history.",
             response?.ok ? "success" : "error");
         if (response?.ok) document.dispatchEvent(new Event("voxa:history"));
     });
 
-    on("stForget", () => {
+    on("stForget", async () => {
         if (!confirm("Remove your profile, tasks, reminders and settings from this device and sign out?")) return;
+        await voxaSignOut();
         localStorage.clear();
         location.reload();
     });
 
     each("[data-privacy]", link => link.addEventListener("click", () => VoxaUI.dialog("Privacy",
-        "This test version saves voice transcripts on its server, and everyone with access to the server can read them. Audio is not saved. Your profile, tasks and reminders stay in this browser. Speech and replies are processed by the AI providers VOXA uses.")));
+        "VOXA saves voice transcripts on its server. In the app you see only your own; whoever runs the server can access the saved files. Audio is not saved. Your profile, tasks and reminders stay in this browser. Speech and replies are processed by the AI providers VOXA uses.")));
 
     on("callLearn", () => VoxaUI.dialog("Calling VOXA",
         "Phone calling is coming soon. When it is ready you will dial the VOXA number from any phone and talk. Until then, use Start Talking on Home."));

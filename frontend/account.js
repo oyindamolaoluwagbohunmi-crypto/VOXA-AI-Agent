@@ -1,0 +1,36 @@
+/* Online accounts: keep the page in step with the server's sign-in. */
+const VOXA_ONLINE = !["localhost", "127.0.0.1"].includes(location.hostname);
+
+(() => {
+
+    if (!VOXA_ONLINE) return;
+
+    const send = window.fetch.bind(window);
+
+    function leave(message) {
+        localStorage.removeItem("voxa-auth");
+        showAuthentication();
+        showAuthScreen("signin");
+        showToast(message, "error");
+    }
+
+    // One place to notice an expired sign-in or the daily limit.
+    window.fetch = async (url, options) => {
+        const response = await send(url, options);
+        const mine = String(url).startsWith(API_URL) && !String(url).includes("/auth/");
+        if (mine && response.status === 401) leave("Please sign in with Google again.");
+        if (mine && response.status === 429) showToast("You have reached today's VOXA limit. Try again tomorrow.", "error");
+        return response;
+    };
+
+    if (localStorage.getItem("voxa-auth")) {
+        send(`${API_URL}/auth/me`).then(response => {
+            if (response.status === 401) leave("Please sign in with Google to continue.");
+        }).catch(() => {});
+    }
+
+})();
+
+const voxaSignOut = () => VOXA_ONLINE
+    ? fetch(`${API_URL}/auth/logout`, { method: "POST" }).catch(() => {})
+    : Promise.resolve();

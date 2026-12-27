@@ -13,6 +13,7 @@ def save_browser_conversation(session):
 
     record = {
         "session_id": session["session_id"],
+        "owner": session.get("owner"),
         "source": "browser",
         "language": session.get("language", "auto"),
         "started_at": session["created_at"],
@@ -48,18 +49,31 @@ def call_length(record):
         return None
 
 
-def delete_conversations(session_id=None):
-    """Delete one saved conversation, or all of them. Returns how many."""
+def _can_see(record, owner, with_calls):
+    """No owner given means this computer: everything. Else own ones only."""
+
+    return (
+        owner is None
+        or record.get("owner") == owner
+        or bool(with_calls and record.get("call_sid"))
+    )
+
+
+def delete_conversations(session_id=None, owner=None, with_calls=False):
+    """Delete one saved conversation, or all visible ones. Returns how many."""
 
     removed = 0
 
     for path in TRANSCRIPTS_DIR.glob("*.json"):
 
         try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+
             # The id is compared with file contents, never used as a path.
-            if session_id and json.loads(
-                path.read_text(encoding="utf-8")
-            ).get("session_id") != session_id:
+            if session_id and record.get("session_id") != session_id:
+                continue
+
+            if not _can_see(record, owner, with_calls):
                 continue
 
             path.unlink()
@@ -71,7 +85,7 @@ def delete_conversations(session_id=None):
     return removed
 
 
-def list_conversations(limit=100):
+def list_conversations(limit=100, owner=None, with_calls=False):
     """Return saved conversations, newest first. Reads files only."""
 
     conversations = []
@@ -86,7 +100,7 @@ def list_conversations(limit=100):
                 for item in record["messages"]
             ]
 
-            if not messages:
+            if not messages or not _can_see(record, owner, with_calls):
                 continue
 
             conversations.append({

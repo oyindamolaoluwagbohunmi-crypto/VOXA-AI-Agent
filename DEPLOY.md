@@ -1,22 +1,23 @@
-# Put VOXA online (Render)
+# Put VOXA online (Render + Cloudflare)
 
-1. Commit and push this code to GitHub. Check that `.env` is not in the commit.
-2. At https://render.com sign in with GitHub. Choose New, then Blueprint, and pick the VOXA repository. Render reads `render.yaml`.
-3. Type the values it asks for (copy them from your local `.env`):
-   - `VOXA_ACCESS_CODE` (required, 10+ characters you choose)
-   - `GEMINI_API_KEY` (replies and the Yoruba voice)
-   - `GROQ_API_KEY` (backup replies and Yoruba listening)
-   - `OPENAI_API_KEY`, `OPENAI_MODEL` (optional backup)
-4. Deploy, wait for "Live", then open the `https://....onrender.com` link.
-   Any username, and the access code as the password.
-5. Google sign-in: in Google Cloud Console add that link (no trailing slash)
-   to Authorized JavaScript origins.
+1. Push this code to GitHub. `.env` must not be in the commit.
+2. At https://render.com sign in with GitHub. New, Blueprint, choose the VOXA
+   repository. Enter the values it asks for, from your local `.env`.
+   - `VOXA_OWNER_EMAIL`: your Google email (it can also see phone calls)
+   - `VOXA_SESSION_SECRET` is created by Render; leave it alone.
+3. In the service: Settings, Custom Domains, add your domain.
+4. In Cloudflare DNS add CNAME records `@` and `www` pointing to the
+   `onrender.com` address, set to DNS only. SSL/TLS mode: Full.
+   Remove AAAA records for those names. Then Verify in Render.
+5. In Google Cloud Console add `https://your-domain` to Authorized JavaScript
+   origins.
 
-Later, for Twilio calls, add `TWILIO_AUTH_TOKEN` and `VOXA_PUBLIC_URL`
-(the Render link) in the service's Environment tab.
+Sign-in is with Google. Each account sees only its own conversations and has
+a daily limit (`VOXA_DAILY_LIMIT`, default 100 AI requests).
 
-Free plan: the service sleeps when idle and takes about a minute to wake.
-Saved conversations are lost when it sleeps, restarts or redeploys.
+For Twilio later: add `TWILIO_AUTH_TOKEN` and `VOXA_PUBLIC_URL`.
 
-Local development is unchanged: `python -m uvicorn backend.main:app --reload`
-and `python -m http.server 5500 --bind 127.0.0.1 --directory frontend`.
+Free plan: the service sleeps when idle. Saved conversations are lost when it
+sleeps, restarts or redeploys.
+
+Local development is unchanged.
