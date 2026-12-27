@@ -8,12 +8,10 @@ const VoxaLang = (() => {
     const FEATURED = [
         { code: "en-NG", name: "English" },
         { code: "pcm-NG", name: "Nigerian Pidgin" },
-        { code: "yo-NG", name: "Yoruba" },
-        { code: "ig-NG", name: "Igbo" },
-        { code: "ha-NG", name: "Hausa" }
+        { code: "yo-NG", name: "Yoruba" }
     ];
 
-    const OTHERS = ("af-ZA am-ET ar-SA az-AZ be-BY bg-BG bn-BD bs-BA ca-ES cs-CZ cy-GB da-DK de-DE el-GR " +
+    const OTHERS = ("af-ZA am-ET ar-SA az-AZ be-BY bg-BG bn-BD bs-BA ca-ES cs-CZ cy-GB da-DK de-DE el-GR ha-NG ig-NG " +
         "es-ES et-EE eu-ES fa-IR ff-SN fi-FI fil-PH fr-FR ga-IE gl-ES gu-IN he-IL hi-IN hr-HR hu-HU hy-AM " +
         "id-ID is-IS it-IT ja-JP jv-ID ka-GE kk-KZ km-KH kn-IN ko-KR ku-TR ky-KG lb-LU lg-UG ln-CD lo-LA " +
         "lt-LT lv-LV mg-MG mi-NZ mk-MK ml-IN mn-MN mr-IN ms-MY mt-MT my-MM ne-NP nl-NL no-NO ny-MW om-ET " +
