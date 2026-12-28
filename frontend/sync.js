@@ -107,6 +107,10 @@
     setInterval(() => { if (!document.hidden) sync(false); }, 5000);
     document.addEventListener("visibilitychange", () => sync(!document.hidden));
 
+    // On a computer, coming back to the window does not always count as
+    // becoming visible, so read again on focus too.
+    window.addEventListener("focus", () => sync(true));
+
     sync(true);
 
 })();
