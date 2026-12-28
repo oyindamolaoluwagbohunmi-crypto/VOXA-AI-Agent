@@ -224,7 +224,7 @@
 <div class="db-card"><div class="db-head"><h2>Upcoming Reminders</h2><button data-goto="reminders">View All ›</button></div><ul class="db-rem" id="homeReminders"></ul></div>
 <div class="db-card"><div class="db-head"><h2>Quick Actions</h2></div><div class="db-quick">
 <button type="button" class="q-food" data-ask="I want you to translate something for me."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9 M8.5 4v2 M11 6c-1 4-4 7-7 8 M6 9c1 2 3 4 6 5 M13 20l4-9 4 9 M14.5 17h5"/></svg>Translate<small>Ask VOXA</small></button>
-<button type="button" class="q-skill" data-ask="Help me find a skilled person for a job."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M5 21a7 7 0 0 1 14 0"/></svg>Find Skill<small>Ask VOXA</small></button>
+<button type="button" class="q-skill" data-ask="Help me find a skilled person for a job."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M5 21a7 7 0 0 1 14 0"/></svg>Find Skill<small>Advice only</small></button>
 <button type="button" class="q-book" data-appointment><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z M4 10h16M8 3v5M16 3v5"/></svg>Book Appointment<small>Reminder only</small></button>
 <button class="q-ask" id="askQuestion"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4z M10 9a2 2 0 1 1 3 2l-1 1 M12 15h.01"/></svg>Ask Question<small>By voice</small></button></div></div>
 </aside></div></section><section class="dashboard-view" data-view="conversations">
@@ -287,7 +287,7 @@
 <div class="db-tools"><input type="search" class="db-search" id="ideaSearch" placeholder="Search ideas..." aria-label="Search ideas"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
 <button class="db-round" data-bell title="Today" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
 <button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header>
-<div class="tk-bar"><p><b class="db-chip">Demo</b> Sample ideas and figures, not market research. Bookmarks are not saved.</p>
+<div class="tk-bar"><p>AI suggestions, not market research. Saved on this device.</p>
 <div class="bi-actions"><button class="tk-add">✨ Generate New Idea</button>
 <button class="db-pill" id="ideaSaveAll">Save All</button></div></div>
 <div class="db-bar"><div id="ideaCats" role="group" aria-label="Idea categories"><button class="db-pill on" data-cat="all">All Ideas</button><button class="db-pill" data-cat="food">🍴 Food &amp; Drink</button><button class="db-pill" data-cat="tech">&lt;/&gt; Tech &amp; Digital</button><button class="db-pill" data-cat="fashion">👕 Fashion &amp; Beauty</button><button class="db-pill" data-cat="farming">🌱 Farming &amp; Agro</button><button class="db-pill" data-cat="services">🧰 Services</button><button class="db-pill" data-cat="retail">🛍 Retail &amp; E-commerce</button></div>
@@ -298,8 +298,8 @@
 <aside class="db-right">
 <div class="db-card"><div class="db-head"><h2>🔖 Your Saved Ideas</h2><button id="ideaViewAll">View All ›</button></div>
 <p class="bi-sub">Ideas you bookmarked for later.</p><ul class="db-rem" id="ideaSaved"></ul></div>
-<div class="db-card"><div class="db-head"><h2>🔥 Trending in Nigeria</h2><b class="db-chip">Demo</b></div>
-<p class="bi-sub">Popular this week</p><ul class="bi-trend"><li><i>1</i><span>Home Cleaning on Demand<small>Services • Abuja</small></span><em>↗ +24%</em></li><li><i>2</i><span>Custom Ankara Fashion Studio<small>Fashion • Lagos</small></span><em>+18%</em></li><li><i>3</i><span>Mobile Solar Repairs<small>Tech • Nationwide</small></span><em>+12%</em></li></ul></div>
+<div class="db-card"><div class="db-head"><h2>✨ VOXA Suggestions</h2></div>
+<p class="bi-sub">Ask VOXA for an idea in one of these areas.</p><ul class="bi-trend"><li><i>1</i><span>Home services<small>Services</small></span><button type="button" class="db-pill" data-suggest="home services">Ask ›</button></li><li><i>2</i><span>Fashion<small>Fashion &amp; Beauty</small></span><button type="button" class="db-pill" data-suggest="fashion">Ask ›</button></li><li><i>3</i><span>Solar and repairs<small>Tech</small></span><button type="button" class="db-pill" data-suggest="solar and repair services">Ask ›</button></li></ul></div>
 <div class="db-card bi-coach"><h2>✨ VOXA AI Coach</h2><p><b>Want a business plan for any idea?</b></p><p>Let VOXA turn this idea into steps, costs and a pitch.</p>
 <button id="ideaPlan">Create My Plan →</button></div>
 </aside></div>
@@ -371,7 +371,7 @@
 <div class="db-card" data-find><div class="db-head"><i class="st-icon">🔗</i><div class="st-title"><h2>Connected Accounts</h2><p>Link your accounts for easier sign-in.</p></div></div>
 <ul class="st-list"><li class=""><i>G</i><span>Google<small><span id="stGoogleDetail">Not connected</span></small></span><em id="stGoogle">Not connected</em></li><li class=""><i>💬</i><span>WhatsApp<small>Not linked</small></span><b class="db-chip">Coming soon</b></li><li class=""><i>📞</i><span>Phone Number<small id="stPhoneDetail">Not added</small></span><button class="db-pill" id="stPhone">Change</button></li></ul></div>
 <div class="db-card" data-find><div class="db-head"><i class="st-icon">🛡</i><div class="st-title"><h2>Privacy</h2><p>Control your data and account.</p></div></div>
-<p class="st-note">This demo saves your voice transcripts. Audio is not saved.</p>
+<p class="st-note">VOXA saves your voice transcripts. Audio is not saved.</p>
 <ul class="st-list st-danger"><li class=""><i>🗑</i><span>Clear History<small>Delete all voice transcripts and activity.</small></span><button class="db-pill" id="stClear">Clear</button></li><li class=""><i>⚠</i><span>Delete Account<small>Remove your data from this device and sign out.</small></span><button class="db-pill" id="stForget">Delete</button></li></ul></div>
 </div>
 <div class="st-col">

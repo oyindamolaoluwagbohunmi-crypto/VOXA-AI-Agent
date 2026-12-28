@@ -1,4 +1,4 @@
-/* Business Ideas page (design page 7). Samples plus ideas VOXA suggests. */
+/* Business Ideas page (design page 7). Ideas VOXA suggests, saved on this device. */
 (() => {
 
     const grid = document.getElementById("ideaGrid");
@@ -6,34 +6,12 @@
     const search = document.getElementById("ideaSearch");
     const level = document.getElementById("ideaLevel");
 
-    const samples = [
-        {
-            cat: "food", label: "Food & Drink", tone: "bad", icon: "🍲", score: 92, saved: true,
-            title: "Smoky Party Jollof Meal Kits", short: "Smoky Jollof Meal Kits", place: "Food & Drink • Lagos",
-            text: "Pre-portioned smoky jollof kits with spice mix and local peppers, delivered weekly to busy families in Lagos and Abuja.",
-            cost: "₦150k - ₦300k", time: "2-3 weeks", tags: ["Lagos", "D2C", "Subscription"], link: true
-        },
-        {
-            cat: "tech", label: "Tech & Digital", tone: "info", icon: "💻", score: 88, saved: true,
-            title: "WhatsApp Storefront for Market Sellers", short: "WhatsApp Storefront", place: "Tech & Digital",
-            text: "A simple tool that helps Alaba and Balogun traders turn WhatsApp chats into catalogues and payments.",
-            cost: "₦200k - ₦500k", time: "4-6 weeks", tags: ["E-commerce", "SMB Tools", "WhatsApp"]
-        },
-        {
-            cat: "fashion", label: "Beauty", tone: "bad", icon: "🧴", score: 85, saved: false,
-            title: "Natural Shea & Hibiscus Skincare Brand", short: "Shea & Hibiscus Skincare", place: "Beauty • Lagos",
-            text: "Affordable shea, hibiscus and baobab skincare made for melanin-rich skin, sold via TikTok Shop and pharmacies.",
-            cost: "₦250k - ₦600k", time: "3-4 weeks", tags: ["D2C", "TikTok", "Lagos"]
-        },
-        {
-            cat: "farming", label: "Farming & Agro", tone: "ok", icon: "🌱", score: 90, saved: true,
-            title: "Mini Cold Storage for Farmers", short: "Cold Storage Hubs", place: "Farming & Agro",
-            text: "Solar-powered shared cold boxes near markets to cut tomato and pepper spoilage for smallholder farmers.",
-            cost: "₦800k - ₦1.5m", time: "6-8 weeks", tags: ["Solar", "B2B", "Kano"]
-        }
-    ];
+    // Samples saved by earlier versions are removed; suggested ideas stay.
+    const oldSamples = ["Smoky Party Jollof Meal Kits", "WhatsApp Storefront for Market Sellers",
+        "Natural Shea & Hibiscus Skincare Brand", "Mini Cold Storage for Farmers"];
 
-    const ideas = VoxaUI.load("voxa-ideas", samples);
+    const ideas = VoxaUI.load("voxa-ideas", [])
+        .filter(item => !oldSamples.includes(item.title));
     const store = () => VoxaUI.save("voxa-ideas", ideas);
 
     let category = "all";
@@ -135,7 +113,7 @@
 
         grid.replaceChildren(...shown.map(card));
 
-        if (!shown.length) grid.append(make("p", "db-empty", "No ideas match."));
+        if (!shown.length) grid.append(make("p", "db-empty", ideas.length ? "No ideas match." : "Nothing here yet. Tap Generate New Idea."));
 
         store();
 
@@ -172,10 +150,10 @@
     const page = document.querySelector('.dashboard-view[data-view="business-ideas"]');
     const generate = page.querySelector(".tk-add");
 
-    generate.addEventListener("click", () => {
+    function suggest(button, topic) {
         const kind = category === "all" ? ""
             : ` in ${page.querySelector(`[data-cat="${category}"]`).textContent.trim()}`;
-        consult(generate, `Suggest one new small business idea${kind} for Nigeria. Say only its name, then a full stop, then two sentences about it.`, text => {
+        consult(button, `Suggest one new small business idea${topic || kind} for Nigeria. Say only its name, then a full stop, then two sentences about it.`, text => {
             const clean = text.replace(/[*#"]/g, "").trim();
             const cut = clean.search(/[.:\n]/);
             const title = clean.slice(0, cut > 0 ? cut : 60).trim();
@@ -186,7 +164,11 @@
             });
             render();
         });
-    });
+    }
+
+    generate.addEventListener("click", () => suggest(generate));
+    page.querySelectorAll("[data-suggest]").forEach(button => button.addEventListener("click",
+        () => suggest(button, ` in ${button.dataset.suggest}`)));
 
     document.getElementById("ideaMore").addEventListener("click", event => {
         savedOnly = !savedOnly;
@@ -203,6 +185,7 @@
 
     coach.addEventListener("click", () => {
         const item = ideas.find(idea => idea.saved) || ideas[0];
+        if (!item) return showToast("Generate an idea first.");
         plan(coach, item);
     });
 

@@ -14,6 +14,15 @@ const VOXA_ONLINE = !["localhost", "127.0.0.1"].includes(location.hostname);
         showToast(message, "error");
     }
 
+    // The landing page voice demo needs an account: say so before anything starts.
+    document.addEventListener("click", event => {
+        if (!event.target.closest?.("#startTalking") || localStorage.getItem("voxa-auth")) return;
+        event.stopImmediatePropagation();
+        showAuthentication();
+        showAuthScreen("signin");
+        showToast("Sign in with Google to try VOXA.");
+    }, true);
+
     // One place to notice an expired sign-in or the daily limit.
     window.fetch = async (url, options) => {
         const response = await send(url, options);

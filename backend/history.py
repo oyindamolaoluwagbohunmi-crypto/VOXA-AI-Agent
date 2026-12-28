@@ -1,15 +1,96 @@
-"""Saved conversations for the Conversations page (local demo storage).
+"""Saved conversations for the Conversations page .
 
-Files live in transcripts/, which Git ignores because they hold private speech.
+With DATABASE_URL set, browser conversations are kept in Postgres, so they
+survive restarts. Otherwise, and for phone calls, files in transcripts/ are used,
+which Git ignores because they hold private speech.
 """
 import json
+import os
 from datetime import datetime, timezone
 
 from voice_agent.twilio_handler import TRANSCRIPTS_DIR
 
 
+TABLE = (
+    "CREATE TABLE IF NOT EXISTS conversations "
+    "(session_id TEXT PRIMARY KEY, owner TEXT, started_at TEXT NOT NULL, data TEXT NOT NULL)"
+)
+
+_ready = False
+
+
+def _connect():
+
+    global _ready
+
+    import psycopg
+
+    connection = psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=5)
+
+    if not _ready:
+        connection.execute(TABLE)
+        connection.commit()
+        _ready = True
+
+    return connection
+
+
+def _save_to_database(record):
+    """True when saved. A database problem never stops the conversation."""
+
+    if not os.getenv("DATABASE_URL"):
+        return False
+
+    try:
+        with _connect() as db:
+            db.execute(
+                "INSERT INTO conversations (session_id, owner, started_at, data) "
+                "VALUES (%s, %s, %s, %s) "
+                "ON CONFLICT (session_id) DO UPDATE SET data = excluded.data",
+                (record["session_id"], record["owner"], record["started_at"],
+                 json.dumps(record, ensure_ascii=False))
+            )
+        return True
+
+    except Exception as error:
+        print(f"Could not save to the database: {type(error).__name__}")
+        return False
+
+
+def _records(owner):
+    """Every saved record as (file path or None, record): database, then files."""
+
+    if os.getenv("DATABASE_URL"):
+        query = "SELECT data FROM conversations "
+        values = ()
+
+        if owner is not None:
+            query += "WHERE owner = %s "
+            values = (owner,)
+
+        try:
+            with _connect() as db:
+                rows = db.execute(
+                    query + "ORDER BY started_at DESC LIMIT 500", values
+                ).fetchall()
+
+            for row in rows:
+                yield None, json.loads(row[0])
+
+        except Exception as error:
+            print(f"Could not read the database: {type(error).__name__}")
+
+    for path in TRANSCRIPTS_DIR.glob("*.json"):
+
+        try:
+            yield path, json.loads(path.read_text(encoding="utf-8"))
+
+        except (OSError, ValueError):
+            print("Skipped a transcript file that could not be read.")
+
+
 def save_browser_conversation(session):
-    """Write (or update) the file for one browser voice session."""
+    """Save (or update) one browser voice session."""
 
     record = {
         "session_id": session["session_id"],
@@ -20,6 +101,9 @@ def save_browser_conversation(session):
         "ended_at": datetime.now(timezone.utc).isoformat(),
         "messages": session["conversation_history"]
     }
+
+    if _save_to_database(record):
+        return
 
     try:
         TRANSCRIPTS_DIR.mkdir(exist_ok=True)
@@ -64,11 +148,9 @@ def delete_conversations(session_id=None, owner=None, with_calls=False):
 
     removed = 0
 
-    for path in TRANSCRIPTS_DIR.glob("*.json"):
+    for path, record in list(_records(owner if not with_calls else None)):
 
         try:
-            record = json.loads(path.read_text(encoding="utf-8"))
-
             # The id is compared with file contents, never used as a path.
             if session_id and record.get("session_id") != session_id:
                 continue
@@ -76,25 +158,31 @@ def delete_conversations(session_id=None, owner=None, with_calls=False):
             if not _can_see(record, owner, with_calls):
                 continue
 
-            path.unlink()
+            if path:
+                path.unlink()
+            else:
+                with _connect() as db:
+                    db.execute(
+                        "DELETE FROM conversations WHERE session_id = %s",
+                        (record["session_id"],)
+                    )
+
             removed += 1
 
-        except (OSError, ValueError, AttributeError):
-            print("A transcript file could not be deleted.")
+        except Exception:
+            print("A transcript could not be deleted.")
 
     return removed
 
 
 def list_conversations(limit=100, owner=None, with_calls=False):
-    """Return saved conversations, newest first. Reads files only."""
+    """Return saved conversations, newest first."""
 
     conversations = []
 
-    for path in TRANSCRIPTS_DIR.glob("*.json"):
+    for _, record in _records(owner if not with_calls else None):
 
         try:
-            record = json.loads(path.read_text(encoding="utf-8"))
-
             messages = [
                 {"role": item["role"], "message": item["message"]}
                 for item in record["messages"]
@@ -113,8 +201,8 @@ def list_conversations(limit=100, owner=None, with_calls=False):
                 "transcript": messages
             })
 
-        except (OSError, ValueError, KeyError, TypeError):
-            print("Skipped a transcript file that could not be read.")
+        except (ValueError, KeyError, TypeError):
+            print("Skipped a transcript that could not be read.")
 
     conversations.sort(key=lambda item: item["date"], reverse=True)
 
