@@ -147,6 +147,23 @@
 
         words.value = text;
 
+        // "in 2 minutes", "in an hour": count from now.
+        const small = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
+            eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30 };
+        const after = text.replace(/half an hour/i, "30 minutes")
+            .match(/\bin (\d+|[a-z]+) (minute|min|hour)s?\b/i);
+        const amount = after && (Number(after[1]) || small[after[1].toLowerCase()]);
+
+        if (amount) {
+            const minutes = amount * (after[2].toLowerCase() === "hour" ? 60 : 1);
+            // Round up to the next whole minute, so it is never early.
+            const when = new Date(Math.ceil((Date.now() + minutes * 60000) / 60000) * 60000);
+            const midnight = new Date(when).setHours(0, 0, 0, 0);
+            day.value = VoxaUI.iso(Math.round((midnight - new Date().setHours(0, 0, 0, 0)) / 86400000));
+            time.value = when.toTimeString().slice(0, 5);
+            return;
+        }
+
         // Pick up "tomorrow" and "at 3 pm" from the sentence.
         if (/\btomorrow\b/i.test(text)) day.value = VoxaUI.iso(1);
 
