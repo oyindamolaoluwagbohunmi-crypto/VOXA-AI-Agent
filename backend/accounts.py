@@ -174,6 +174,10 @@ def _read_token(token, purpose):
     return email, row[0]
 
 
+def exists(email):
+    return bool(_row(email))
+
+
 def is_verified(email):
     with _connect() as db:
         return bool(db.execute(

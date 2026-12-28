@@ -8,7 +8,7 @@
 #appArea button:disabled { cursor: not-allowed; }
 #appArea .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-#appArea .db-side { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px 14px; background: var(--panel); border-right: 1px solid var(--line); }
+#appArea .db-side { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important; display: flex; flex-direction: column; gap: 14px; padding: 18px 14px; background: var(--panel); border-right: 1px solid var(--line); }
 .db-logo { color: var(--text); }
 .db-logo .vx-logo { width: 160px; }
 .db-side nav { display: flex; flex-direction: column; gap: 4px; }

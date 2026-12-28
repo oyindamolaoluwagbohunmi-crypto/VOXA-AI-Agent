@@ -10,16 +10,20 @@ function voxaEnter(user, method) {
     localStorage.setItem("voxa-owner", user.email);
 
     if (changed) {
-        ["voxa-tasks", "voxa-reminders", "voxa-ideas", "voxa-feedback",
+        ["voxa-synced", "voxa-preferences", "voxa-tasks", "voxa-reminders", "voxa-ideas", "voxa-feedback",
             "voxa-minutes", "voxa-joined", "voxa-session-id"]
             .forEach(key => localStorage.removeItem(key));
         currentProfile.phone = "";
     }
 
+    // Signing in again must not undo your own name or picture.
+    const same = currentProfile.email === user.email;
+
     Object.assign(currentProfile, {
-        name: user.name || user.email,
+        name: (same && currentProfile.name) || user.name || user.email,
         email: user.email,
-        picture: user.picture || ""
+        picture: same && currentProfile.picture?.startsWith("data:")
+            ? currentProfile.picture : user.picture || ""
     });
 
     saveStoredObject(STORAGE_KEYS.profile, currentProfile);
@@ -30,6 +34,7 @@ function voxaEnter(user, method) {
     if (changed) return location.reload();
 
     showDashboard();
+    window.voxaSync?.();
 
 }
 

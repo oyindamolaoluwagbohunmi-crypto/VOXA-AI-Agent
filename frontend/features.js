@@ -87,6 +87,8 @@
     }
 
     async function deleteAccount(password) {
+        window.voxaSyncOff = true;
+
         const response = await fetch(`${API_URL}/auth/delete`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -95,6 +97,7 @@
 
         if (response?.ok) return leaveDevice();
 
+        window.voxaSyncOff = false;
         const data = await response?.json().catch(() => null);
         showToast(typeof data?.detail === "string" ? data.detail
             : "Could not delete the account. Please try again.", "error");
@@ -126,8 +129,10 @@
         VoxaUI.dialog("Delete account", body, [["Delete account", () => deleteAccount(input.value)]]);
     });
 
+    on("stSignOut", () => $id("logoutButton").click());
+
     each("[data-privacy]", link => link.addEventListener("click", () => VoxaUI.dialog("Privacy",
-        "VOXA saves voice transcripts on its server. In the app you see only your own; whoever runs the server can access the saved files. Audio is not saved. Your profile, tasks and reminders are saved in this browser. If you turn on phone notifications, reminder titles and times are also stored on VOXA's server. Speech and replies are processed by the AI providers VOXA uses.")));
+        "VOXA saves voice transcripts on its server. In the app you see only your own; whoever runs the server can access the saved files. Audio is not saved. Your profile, settings, tasks, reminders and ideas are saved in this browser and with your account on VOXA's server, so your other devices show them. Speech and replies are processed by the AI providers VOXA uses.")));
 
     on("callLearn", () => VoxaUI.dialog("Calling VOXA",
         "Phone calling is coming soon. When it is ready you will dial the VOXA number from any phone and talk. Until then, use Start Talking on Home."));

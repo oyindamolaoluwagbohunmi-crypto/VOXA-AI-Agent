@@ -22,7 +22,7 @@ from backend.session_manager import (
     drop_sessions
 )
 
-from backend import accounts, auth, mailer, push
+from backend import accounts, auth, mailer, push, userdata
 from backend.conversation_engine import process_message
 from backend.history import (
     delete_conversations,
@@ -83,7 +83,7 @@ PUBLIC_PATHS = (
 )
 
 # What a signed-in visitor may use, and which of those cost AI credit.
-USER_PATHS = ("sessions", "conversations", "transcribe", "speak", "push")
+USER_PATHS = ("sessions", "conversations", "transcribe", "speak", "push", "data")
 
 
 def has_api_key(request):
@@ -361,6 +361,9 @@ def delete_account(data: DeleteAccount, request: Request):
 
         drop_sessions(user["sub"])
         delete_owner(user["sub"])
+
+        if userdata.configured():
+            userdata.delete(user["sub"])
 
         if push.configured():
             push.delete_email(user["email"])
@@ -657,6 +660,48 @@ def delete_conversation(session_id: str, request: Request):
         raise HTTPException(status_code=404, detail="Conversation not found")
 
     return {"deleted": 1}
+
+
+# PROFILE, SETTINGS, TASKS, REMINDERS AND IDEAS
+# Each account reads and writes only its own.
+
+class SavedData(BaseModel):
+    data: dict[str, str] = Field(max_length=len(userdata.KEYS))
+
+
+def data_call(request, action, *args):
+
+    user = request.state.user
+
+    if not user:
+        raise HTTPException(status_code=401, detail="Please sign in.")
+
+    if not userdata.configured():
+        raise HTTPException(status_code=503, detail="Sync is not set up yet.")
+
+    try:
+        # A deleted password account must not be filled again by another device.
+        gone = user["sub"].startswith("email:") and not accounts.exists(user["email"])
+        result = None if gone else action(user["sub"], *args)
+    except Exception as error:
+        print(f"Sync failed: {type(error).__name__}")
+        raise HTTPException(status_code=503, detail="Sync is unavailable right now.")
+
+    if gone:
+        raise HTTPException(status_code=401, detail="This account was deleted.")
+
+    return result
+
+
+@app.get("/data")
+def read_data(request: Request):
+    return {"data": data_call(request, userdata.read)}
+
+
+@app.post("/data")
+def write_data(body: SavedData, request: Request):
+    data_call(request, userdata.write, body.data)
+    return {"saved": True}
 
 
 # REMINDER NOTIFICATIONS
