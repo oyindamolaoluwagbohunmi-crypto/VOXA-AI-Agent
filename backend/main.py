@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from twilio.twiml.voice_response import Connect, VoiceResponse
 
@@ -21,7 +21,7 @@ from backend.session_manager import (
     end_session
 )
 
-from backend import auth
+from backend import auth, push
 from backend.conversation_engine import process_message
 from backend.history import (
     delete_conversations,
@@ -73,11 +73,12 @@ app.include_router(twilio_router)
 # /ws checks Twilio's signature itself.
 PUBLIC_PATHS = (
     "/", "/health", "/twiml",
-    "/auth/google", "/auth/me", "/auth/logout"
+    "/auth/google", "/auth/me", "/auth/logout",
+    "/push/tick"
 )
 
 # What a signed-in visitor may use, and which of those cost AI credit.
-USER_PATHS = ("sessions", "conversations", "transcribe", "speak")
+USER_PATHS = ("sessions", "conversations", "transcribe", "speak", "push")
 
 
 def has_api_key(request):
@@ -496,6 +497,83 @@ def delete_conversation(session_id: str, request: Request):
         raise HTTPException(status_code=404, detail="Conversation not found")
 
     return {"deleted": 1}
+
+
+# REMINDER NOTIFICATIONS
+# /push/tick is public: it only sends reminders that are already due.
+
+class Subscription(BaseModel):
+    endpoint: str = Field(max_length=1000)
+    keys: dict[str, str]
+
+
+class PushReminder(BaseModel):
+    id: str = Field(max_length=40)
+    title: str = Field(max_length=200)
+    at: int = Field(ge=0, le=4_102_444_800)
+    repeat: str = Field(max_length=20)
+    tz: str = Field(max_length=64)
+
+
+class PushSync(BaseModel):
+    subscription: Subscription
+    reminders: list[PushReminder] = Field(max_length=100)
+
+
+class PushForget(BaseModel):
+    endpoint: str = Field(max_length=1000)
+
+
+def push_email(request):
+    if not push.configured():
+        raise HTTPException(status_code=503, detail="Notifications are not set up yet.")
+
+    return request.state.user["email"] if request.state.user else "local"
+
+
+def push_call(action, *args):
+    try:
+        return action(*args)
+    except Exception as error:
+        print(f"Reminder notifications failed: {type(error).__name__}")
+        raise HTTPException(status_code=503, detail="Notifications are unavailable right now.")
+
+
+@app.get("/push/key")
+def push_key(request: Request):
+    push_email(request)
+    return {"key": push_call(push.keys)["public"]}
+
+
+@app.post("/push/sync")
+def push_sync(data: PushSync, request: Request):
+    email = push_email(request)
+
+    if not push.allowed_endpoint(data.subscription.endpoint):
+        raise HTTPException(status_code=400, detail="Unknown notification service.")
+
+    scheduled = push_call(
+        push.sync,
+        email,
+        {"endpoint": data.subscription.endpoint, "keys": data.subscription.keys},
+        [item.model_dump() for item in data.reminders]
+    )
+
+    return {"scheduled": scheduled}
+
+
+@app.post("/push/forget")
+def push_forget(data: PushForget, request: Request):
+    push_call(push.forget, push_email(request), data.endpoint)
+    return {"forgotten": True}
+
+
+@app.get("/push/tick")
+def push_tick():
+    if not push.configured():
+        return {"ok": False, "detail": "Notifications are not set up yet."}
+
+    return {"ok": True, "sent": push_call(push.tick)}
 
 
 # END SESSION

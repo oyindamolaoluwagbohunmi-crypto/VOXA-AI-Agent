@@ -88,7 +88,7 @@
     });
 
     each("[data-privacy]", link => link.addEventListener("click", () => VoxaUI.dialog("Privacy",
-        "VOXA saves voice transcripts on its server. In the app you see only your own; whoever runs the server can access the saved files. Audio is not saved. Your profile, tasks and reminders stay in this browser. Speech and replies are processed by the AI providers VOXA uses.")));
+        "VOXA saves voice transcripts on its server. In the app you see only your own; whoever runs the server can access the saved files. Audio is not saved. Your profile, tasks and reminders are saved in this browser. If you turn on phone notifications, reminder titles and times are also stored on VOXA's server. Speech and replies are processed by the AI providers VOXA uses.")));
 
     on("callLearn", () => VoxaUI.dialog("Calling VOXA",
         "Phone calling is coming soon. When it is ready you will dial the VOXA number from any phone and talk. Until then, use Start Talking on Home."));

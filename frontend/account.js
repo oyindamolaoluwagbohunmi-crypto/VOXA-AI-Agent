@@ -31,6 +31,8 @@ const VOXA_ONLINE = !["localhost", "127.0.0.1"].includes(location.hostname);
 
 })();
 
-const voxaSignOut = () => VOXA_ONLINE
-    ? fetch(`${API_URL}/auth/logout`, { method: "POST" }).catch(() => {})
-    : Promise.resolve();
+// Notifications stop first, while the sign-in still works.
+const voxaSignOut = async () => {
+    await window.voxaPushForget?.().catch(() => {});
+    if (VOXA_ONLINE) await fetch(`${API_URL}/auth/logout`, { method: "POST" }).catch(() => {});
+};

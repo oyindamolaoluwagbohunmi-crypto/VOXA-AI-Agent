@@ -21,3 +21,10 @@ Free plan: the service sleeps when idle. Saved conversations are lost when it
 sleeps, restarts or redeploys.
 
 Local development is unchanged.
+
+## Reminder notifications
+
+- Set `DATABASE_URL` in Render to a Postgres connection string (Neon free plan).
+- At cron-job.org, call `https://YOUR-DOMAIN/push/tick` every minute.
+- The push keys are created automatically and stored in the database.
+- iPhone: add VOXA to the Home Screen before turning notifications on.

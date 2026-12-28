@@ -7,3 +7,6 @@ openai
 groq
 google-auth
 requests
+psycopg[binary]
+pywebpush
+tzdata

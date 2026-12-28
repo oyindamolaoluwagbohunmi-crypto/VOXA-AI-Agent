@@ -15,6 +15,19 @@
     // Samples saved by earlier versions are removed; your own reminders stay.
     const reminders = VoxaUI.load("voxa-reminders", []).filter(item => !item.sample);
 
+    // Repeating reminders missed while VOXA was closed move on to today or later.
+    reminders.forEach(item => {
+        if (!item.repeat || item.repeat === "Never" || item.due >= VoxaUI.iso()) return;
+        const next = new Date(`${item.due}T00:00`);
+        const today = new Date(`${VoxaUI.iso()}T00:00`);
+        while (next < today || (item.repeat === "Weekdays" && [0, 6].includes(next.getDay()))) {
+            if (item.repeat === "Monthly") next.setMonth(next.getMonth() + 1);
+            else if (item.repeat === "Every year") next.setFullYear(next.getFullYear() + 1);
+            else next.setDate(next.getDate() + 1);
+        }
+        item.due = VoxaUI.iso(Math.round((next - today) / 86400000));
+    });
+
     const store = () => VoxaUI.save("voxa-reminders", reminders);
 
     const ranges = {
@@ -176,11 +189,11 @@
         });
         const appointment = words.value.startsWith("Appointment: ");
         words.value = "";
-        window.Notification?.requestPermission?.();
+        if (!window.voxaPushOn) window.voxaPushEnable?.();
         render();
         showToast(appointment
             ? "Reminder saved. This is not a booking, so contact them yourself."
-            : "Reminder added. VOXA alerts you while the app is open.");
+            : "Reminder added.");
 
     });
 
@@ -201,7 +214,7 @@
             item.due === VoxaUI.iso() && item.at <= now).forEach(item => {
 
             VoxaUI.dialog("Reminder", item.title);
-            if (window.Notification?.permission === "granted") {
+            if (!window.voxaPushOn && window.Notification?.permission === "granted") {
                 try { new Notification("VOXA reminder", { body: item.title }); } catch { /* phones may refuse */ }
             }
             if (item.voice) speakText(item.title);

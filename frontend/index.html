@@ -10,6 +10,8 @@
     <meta name="referrer" content="no-referrer-when-downgrade">
     <style>html[data-theme="dark"]{background:#0C0424}html[data-theme="light"]{background:#FCFCFC}</style>
     <script src="theme-init.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icon-180.png">
 
     <title>VOXA — The voice that works for you.</title>
 
@@ -265,11 +267,12 @@
 <div class="db-card rm-stats">
 <div><strong>12</strong>Total Reminders</div><div><strong>3</strong>Today</div><div><strong>6</strong>This Week</div><div><strong id="remVoice">8</strong>Voice On</div>
 <button class="tk-add">+ Create Reminder <small>by voice</small></button></div>
-<p class="rm-demo">Reminders alert you while VOXA is open.</p>
+<p class="rm-demo">Turn on phone notifications to be reminded when VOXA is closed.</p>
 <div id="remList" aria-live="polite"></div></div>
 <aside class="db-right">
 <div class="db-card"><div class="db-head"><h2>🎙 Voice Reminder</h2></div>
-<p><b>How it works</b></p><p>While VOXA is open, it reminds you out loud at the time you set. Reminder phone calls are coming soon.</p>
+<p><b>How it works</b></p><p>VOXA reminds you out loud while it is open, and can notify this device when it is closed. Reminder phone calls are coming soon.</p>
+<button type="button" class="db-pill" id="remPush">🔔 Turn on phone notifications</button>
 <div class="rm-sample"><button class="db-round" id="remPlay" aria-label="Play a sample reminder" title="Play a sample reminder">▶</button><span class="db-mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
 <div class="db-card rm-quick"><div class="db-head"><h2>✦ Quick Add</h2></div>
 <input id="remWords" readonly placeholder="Tap and say your reminder" aria-label="Reminder, by voice">
@@ -410,6 +413,7 @@
     <script src="app.js"></script>
     <script src="tasks.js"></script>
     <script src="reminders.js"></script>
+    <script src="push.js"></script>
     <script src="ideas.js"></script>
     <script src="call.js"></script>
     <script src="settings.js"></script>
