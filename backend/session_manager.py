@@ -52,3 +52,11 @@ def end_session(session_id):
         return True
 
     return False
+
+
+def drop_sessions(owner):
+    """Forget open sessions, so a deleted account's words are not saved again."""
+
+    for session_id, session in list(active_sessions.items()):
+        if session.get("owner") == owner:
+            active_sessions.pop(session_id, None)

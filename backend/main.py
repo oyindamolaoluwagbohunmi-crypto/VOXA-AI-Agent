@@ -18,13 +18,15 @@ from backend.session_manager import (
     get_session,
     add_message,
     update_language,
-    end_session
+    end_session,
+    drop_sessions
 )
 
 from backend import accounts, auth, mailer, push
 from backend.conversation_engine import process_message
 from backend.history import (
     delete_conversations,
+    delete_owner,
     list_conversations,
     save_browser_conversation
 )
@@ -76,6 +78,7 @@ PUBLIC_PATHS = (
     "/auth/google", "/auth/me", "/auth/logout",
     "/auth/signup", "/auth/login",
     "/auth/forgot", "/auth/reset", "/auth/verify",
+    "/auth/delete",
     "/push/tick"
 )
 
@@ -329,6 +332,50 @@ def verify_email(data: Verify, request: Request):
         request, "verify", 10, accounts.verify_email, data.token,
         done=lambda email: {"verified": email}
     )
+
+
+# DELETE MY ACCOUNT
+# Removes what VOXA stored for the signed-in person. The account row goes last,
+# so a failure part of the way can simply be tried again.
+
+class DeleteAccount(BaseModel):
+    password: str = Field(default="", max_length=128)
+
+
+@app.post("/auth/delete")
+def delete_account(data: DeleteAccount, request: Request):
+
+    user = auth.read_user(request)
+
+    if not user:
+        raise HTTPException(status_code=401, detail="Please sign in again.")
+
+    with_password = user["sub"].startswith("email:")
+
+    if not accounts.allow(("delete", user["sub"]), 8):
+        raise HTTPException(status_code=429, detail="Too many tries. Wait 15 minutes.")
+
+    try:
+        if with_password:
+            accounts.sign_in(user["email"], data.password)
+
+        drop_sessions(user["sub"])
+        delete_owner(user["sub"])
+
+        if push.configured():
+            push.delete_email(user["email"])
+
+        if with_password:
+            accounts.delete(user, data.password)
+
+    except accounts.Refused:
+        raise HTTPException(status_code=400, detail="Wrong password.")
+
+    except Exception as error:
+        print(f"Account deletion failed: {type(error).__name__}")
+        raise HTTPException(status_code=503, detail="Could not delete the account. Please try again.")
+
+    return {"deleted": True}
 
 
 @app.get("/auth/me")

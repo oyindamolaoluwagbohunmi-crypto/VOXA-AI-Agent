@@ -80,11 +80,50 @@
         if (response?.ok) document.dispatchEvent(new Event("voxa:history"));
     });
 
-    on("stForget", async () => {
-        if (!confirm("Remove your profile, tasks, reminders and settings from this device and sign out?")) return;
+    async function leaveDevice() {
         await voxaSignOut();
         localStorage.clear();
         location.reload();
+    }
+
+    async function deleteAccount(password) {
+        const response = await fetch(`${API_URL}/auth/delete`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password })
+        }).catch(() => null);
+
+        if (response?.ok) return leaveDevice();
+
+        const data = await response?.json().catch(() => null);
+        showToast(typeof data?.detail === "string" ? data.detail
+            : "Could not delete the account. Please try again.", "error");
+    }
+
+    on("stForget", () => {
+        if (!VOXA_ONLINE) {
+            if (confirm("Remove your profile, tasks, reminders and settings from this device and sign out?")) leaveDevice();
+            return;
+        }
+
+        const warning = "This deletes your account, saved conversations and reminders. It cannot be undone.";
+
+        if (localStorage.getItem("voxa-auth") !== "email") {
+            if (confirm(warning)) deleteAccount("");
+            return;
+        }
+
+        const body = document.createElement("div");
+        const text = document.createElement("p");
+        const input = document.createElement("input");
+        text.textContent = `${warning} Enter your password to confirm.`;
+        input.type = "password";
+        input.autocomplete = "current-password";
+        input.placeholder = "Your password";
+        input.setAttribute("aria-label", "Your password");
+        body.append(text, input);
+
+        VoxaUI.dialog("Delete account", body, [["Delete account", () => deleteAccount(input.value)]]);
     });
 
     each("[data-privacy]", link => link.addEventListener("click", () => VoxaUI.dialog("Privacy",

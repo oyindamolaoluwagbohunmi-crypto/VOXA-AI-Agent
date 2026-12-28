@@ -179,6 +179,17 @@ def forget(email, endpoint):
             db.execute("DELETE FROM reminders WHERE endpoint = %s", (endpoint,))
 
 
+def delete_email(email):
+    """Remove every device and reminder stored for one person."""
+
+    with _lock, _connect() as db:
+        db.execute(
+            "DELETE FROM reminders WHERE endpoint IN "
+            "(SELECT endpoint FROM devices WHERE email = %s)", (email,)
+        )
+        db.execute("DELETE FROM devices WHERE email = %s", (email,))
+
+
 def next_time(at, repeats, tz):
     """When a repeating reminder comes round again, or None."""
 

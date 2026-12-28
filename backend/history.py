@@ -207,3 +207,14 @@ def list_conversations(limit=100, owner=None, with_calls=False):
     conversations.sort(key=lambda item: item["date"], reverse=True)
 
     return conversations[:limit]
+
+
+def delete_owner(owner):
+    """Delete everything one account saved. A database error is raised."""
+
+    if os.getenv("DATABASE_URL"):
+        with _connect() as db:
+            db.execute("DELETE FROM conversations WHERE owner = %s", (owner,))
+
+    # Older conversations may still be in files.
+    delete_conversations(owner=owner)

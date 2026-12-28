@@ -250,3 +250,13 @@ def reset_password(token, password):
         _mark_verified(db, email)
 
     return _user(email, name)
+
+
+def delete(user, password):
+    """Remove a password account. The password is asked for again."""
+
+    sign_in(user["email"], password)
+
+    with _connect() as db:
+        db.execute("DELETE FROM accounts WHERE email = %s", (user["email"],))
+        db.execute("DELETE FROM verified_emails WHERE email = %s", (user["email"],))
