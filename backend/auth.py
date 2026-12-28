@@ -103,6 +103,10 @@ def is_owner(user):
 
     owner = (os.getenv("VOXA_OWNER_EMAIL") or "").strip().lower()
 
+    # Only a Google-verified address counts; password sign-ups are not verified.
+    if user.get("sub", "").startswith("email:"):
+        return False
+
     return bool(owner) and user["email"].lower() == owner
 
 

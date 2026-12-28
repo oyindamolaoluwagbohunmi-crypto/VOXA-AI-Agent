@@ -67,6 +67,7 @@ body[data-voxa-state="listening"] .vx-orb, body[data-voxa-state="speaking"] .vx-
 .au-pass button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--accent); }
 .au-card form small { text-align: right; opacity: .75; }
 .au-submit { margin-top: 14px; padding: 13px; border: 0; border-radius: 10px; background: #6C24CC; color: #FCFCFC; font-weight: 700; }
+.au-card form .au-link { align-self: center; margin-top: 8px; border: 0; background: none; color: var(--accent); font-size: 13px; }
 .au-or { margin: 0; font-size: 12px; text-align: center; opacity: .8; }
 .au-demo { margin: 0; font-size: 11px; text-align: center; opacity: .6; }
 #googleButton { min-height: 44px; max-width: 100%; text-align: center; font-size: 13px; }

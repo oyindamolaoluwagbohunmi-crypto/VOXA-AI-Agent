@@ -21,7 +21,7 @@ from backend.session_manager import (
     end_session
 )
 
-from backend import auth, push
+from backend import accounts, auth, mailer, push
 from backend.conversation_engine import process_message
 from backend.history import (
     delete_conversations,
@@ -74,6 +74,8 @@ app.include_router(twilio_router)
 PUBLIC_PATHS = (
     "/", "/health", "/twiml",
     "/auth/google", "/auth/me", "/auth/logout",
+    "/auth/signup", "/auth/login",
+    "/auth/forgot", "/auth/reset", "/auth/verify",
     "/push/tick"
 )
 
@@ -205,7 +207,13 @@ def sign_in(data: GoogleSignIn):
         print(f"Google sign-in failed: {type(error).__name__}")
         raise HTTPException(status_code=401, detail="Google sign-in failed.")
 
-    response = JSONResponse({"email": user["email"]})
+    return signed_in(user)
+
+
+def signed_in(user, **extra):
+    """Keep the person signed in with a signed, HTTP-only cookie."""
+
+    response = JSONResponse({"email": user["email"], "name": user.get("name"), **extra})
     response.set_cookie(
         auth.COOKIE,
         auth.make_cookie(user),
@@ -216,6 +224,111 @@ def sign_in(data: GoogleSignIn):
     )
 
     return response
+
+
+# SIGN UP AND SIGN IN WITH EMAIL AND PASSWORD
+
+class SignUp(BaseModel):
+    name: str = Field(max_length=80)
+    email: str = Field(max_length=200)
+    password: str = Field(max_length=128)
+
+
+class SignIn(BaseModel):
+    email: str = Field(max_length=200)
+    password: str = Field(max_length=128)
+
+
+def with_account(request, key, limit, action, *args, done=None):
+
+    if not accounts.configured() or not auth.secret():
+        raise HTTPException(status_code=503, detail="Email sign-in is not set up yet.")
+
+    address = request.client.host if request.client else "unknown"
+
+    if not accounts.allow((key, address), limit):
+        raise HTTPException(status_code=429, detail="Too many tries. Wait 15 minutes.")
+
+    try:
+        return (done or signed_in)(action(*args))
+
+    except accounts.Refused as refused:
+        raise HTTPException(status_code=400, detail=str(refused))
+
+    except Exception as error:
+        print(f"Email sign-in failed: {type(error).__name__}")
+        raise HTTPException(status_code=503, detail="Sign-in is unavailable right now.")
+
+
+@app.post("/auth/signup")
+def create_account(data: SignUp, request: Request):
+    return with_account(
+        request, "signup", 5, accounts.sign_up, data.name, data.email, data.password,
+        done=signed_in_and_verify
+    )
+
+
+@app.post("/auth/login")
+def password_sign_in(data: SignIn, request: Request):
+    return with_account(
+        request, data.email.strip().lower(), 8, accounts.sign_in, data.email, data.password,
+        done=signed_in_and_verify
+    )
+
+
+def signed_in_and_verify(user):
+    """Sign in, and email a confirmation link if the address still needs one."""
+
+    try:
+        sent = accounts.send_verification(user["email"])
+    except Exception as error:
+        print(f"Confirmation email failed: {type(error).__name__}")
+        sent = False
+
+    return signed_in(user, verify_sent=sent)
+
+
+# FORGOT PASSWORD AND EMAIL CONFIRMATION
+
+class Forgot(BaseModel):
+    email: str = Field(max_length=200)
+
+
+class Reset(BaseModel):
+    token: str = Field(max_length=600)
+    password: str = Field(max_length=128)
+
+
+class Verify(BaseModel):
+    token: str = Field(max_length=600)
+
+
+@app.post("/auth/forgot")
+def forgot_password(data: Forgot, request: Request):
+
+    if not mailer.configured():
+        raise HTTPException(status_code=503, detail="Password reset is not set up yet.")
+
+    # The same answer whether or not the account exists.
+    return with_account(
+        request, "forgot", 5, accounts.send_reset, data.email,
+        done=lambda _: {"message": "If that email has an account, a reset link is on its way."}
+    )
+
+
+@app.post("/auth/reset")
+def reset_password(data: Reset, request: Request):
+    return with_account(
+        request, "reset", 10, accounts.reset_password, data.token, data.password
+    )
+
+
+@app.post("/auth/verify")
+def verify_email(data: Verify, request: Request):
+    return with_account(
+        request, "verify", 10, accounts.verify_email, data.token,
+        done=lambda email: {"verified": email}
+    )
 
 
 @app.get("/auth/me")

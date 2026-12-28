@@ -1,6 +1,38 @@
 /* Continue with Google (Google Identity Services) and password show/hide.
    Online, the backend verifies Google's token before anything opens.
    The details read here are for display only. */
+/* Opens the dashboard for whoever just signed in. */
+function voxaEnter(user, method) {
+
+    // A different person on this device must not see the last one's data.
+    const last = localStorage.getItem("voxa-owner");
+    const changed = last && last !== user.email;
+    localStorage.setItem("voxa-owner", user.email);
+
+    if (changed) {
+        ["voxa-tasks", "voxa-reminders", "voxa-ideas", "voxa-feedback",
+            "voxa-minutes", "voxa-joined", "voxa-session-id"]
+            .forEach(key => localStorage.removeItem(key));
+        currentProfile.phone = "";
+    }
+
+    Object.assign(currentProfile, {
+        name: user.name || user.email,
+        email: user.email,
+        picture: user.picture || ""
+    });
+
+    saveStoredObject(STORAGE_KEYS.profile, currentProfile);
+    localStorage.setItem("voxa-auth", method);
+    updateProfileDisplay();
+
+    // Reload so no page keeps the previous person's lists in memory.
+    if (changed) return location.reload();
+
+    showDashboard();
+
+}
+
 (() => {
 
     document.querySelectorAll("[data-show-password]").forEach(button => {
@@ -40,32 +72,7 @@
         const bytes = Uint8Array.from(atob(part), c => c.charCodeAt(0));
         const user = JSON.parse(new TextDecoder().decode(bytes));
 
-        // A different person on this device must not see the last one's data.
-        const last = localStorage.getItem("voxa-owner");
-        const changed = last && last !== user.email;
-        localStorage.setItem("voxa-owner", user.email);
-
-        if (changed) {
-            ["voxa-tasks", "voxa-reminders", "voxa-ideas", "voxa-feedback",
-                "voxa-minutes", "voxa-joined", "voxa-session-id"]
-                .forEach(key => localStorage.removeItem(key));
-            currentProfile.phone = "";
-        }
-
-        Object.assign(currentProfile, {
-            name: user.name || user.email,
-            email: user.email,
-            picture: user.picture || ""
-        });
-
-        saveStoredObject(STORAGE_KEYS.profile, currentProfile);
-        localStorage.setItem("voxa-auth", "google");
-        updateProfileDisplay();
-
-        // Reload so no page keeps the previous person's lists in memory.
-        if (changed) return location.reload();
-
-        showDashboard();
+        voxaEnter(user, "google");
 
     }
 

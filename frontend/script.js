@@ -2981,7 +2981,7 @@ function initializeSignOut() {
         showAuthScreen("signin");
 
         showToast(
-            "You have been signed out of this demo."
+            "You have been signed out."
         );
 
     });

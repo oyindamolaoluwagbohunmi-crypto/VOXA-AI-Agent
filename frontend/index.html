@@ -158,6 +158,7 @@
             <div class="au-tabs"><button type="button" data-auth-view="signin" class="on" aria-current="page">Sign In</button><button type="button" data-auth-view="signup">Create Account</button></div>
             <form id="signinForm">
                 <label for="signinEmail">Email</label><input type="email" id="signinEmail" placeholder="you@example.com"  required><label for="signinPassword">Password</label><span class="au-pass"><input type="password" id="signinPassword" placeholder="Enter your password"  required><button type="button" data-show-password="signinPassword">Show</button></span>
+                <button type="button" class="au-link" data-auth-view="forgot">Forgot password?</button>
                 <button type="submit" class="au-submit">Continue →</button>
             </form>
         </section>
@@ -168,6 +169,24 @@
             <form id="signupForm">
                 <label for="signupName">Full Name</label><input type="text" id="signupName" placeholder="e.g. Adaeze Okafor"  required><label for="signupEmail">Email</label><input type="email" id="signupEmail" placeholder="you@example.com"  required><label for="signupPassword">Password</label><span class="au-pass"><input type="password" id="signupPassword" placeholder="Enter a strong password" minlength="8" required><button type="button" data-show-password="signupPassword">Show</button></span><small>At least 8 characters</small>
                 <button type="submit" class="au-submit">Create Account →</button>
+            </form>
+        </section>
+        <section class="auth-form-view hidden" id="forgotView">
+            <h2>Reset your password</h2>
+            <p class="au-sub">We'll email you a link to choose a new one.</p>
+            <form id="forgotForm">
+                <label for="forgotEmail">Email</label><input type="email" id="forgotEmail" placeholder="you@example.com" required>
+                <button type="submit" class="au-submit">Send reset link →</button>
+                <button type="button" class="au-link" data-auth-view="signin">Back to sign in</button>
+            </form>
+        </section>
+        <section class="auth-form-view hidden" id="resetView">
+            <h2>Choose a new password</h2>
+            <p class="au-sub">Use at least 8 characters.</p>
+            <form id="resetForm">
+                <label for="resetPassword">New password</label><span class="au-pass"><input type="password" id="resetPassword" placeholder="Enter a new password" minlength="8" maxlength="128" required><button type="button" data-show-password="resetPassword">Show</button></span>
+                <button type="submit" class="au-submit">Save password →</button>
+                <button type="button" class="au-link" data-auth-view="signin">Back to sign in</button>
             </form>
         </section>
         <p class="au-demo">Email and password are demo only: no account is created and your password is not saved.</p>
@@ -410,6 +429,7 @@
     <script src="recorder.js"></script>
     <script src="speaker.js"></script>
     <script src="auth.js"></script>
+    <script src="password.js"></script>
     <script src="app.js"></script>
     <script src="tasks.js"></script>
     <script src="reminders.js"></script>
