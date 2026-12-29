@@ -1,7 +1,10 @@
 import os
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
+
+from backend import control
 
 from backend.providers.openai import openai_provider
 from backend.providers.groq import groq_provider
@@ -40,11 +43,11 @@ def get_ai_response(message, history, instruction):
         "gemini,openai,groq"
     )
 
-    providers = [
+    providers = control.provider_order([
         name.strip().lower()
         for name in provider_order.split(",")
         if name.strip()
-    ]
+    ])
 
     errors = []
 
@@ -67,6 +70,8 @@ def get_ai_response(message, history, instruction):
             )
             continue
 
+        started = time.time()
+
         try:
 
             print(
@@ -86,6 +91,8 @@ def get_ai_response(message, history, instruction):
                 "responded successfully."
             )
 
+            control.record_reply(provider_name, True, int((time.time() - started) * 1000))
+
             return response
 
         except Exception as error:
@@ -97,6 +104,8 @@ def get_ai_response(message, history, instruction):
             print(f"Provider failed: {error_message}")
 
             errors.append(error_message)
+
+            control.record_reply(provider_name, False, int((time.time() - started) * 1000))
 
             print(
                 "Attempting the next available provider..."

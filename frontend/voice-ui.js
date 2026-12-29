@@ -134,9 +134,12 @@ const VoxaLang = (() => {
                 const off = JSON.parse(localStorage.getItem("voxa-hidden-languages") || "[]");
                 const featured = FEATURED.filter(x => x.code === chosen || !off.includes(x.code));
 
+                // Languages the admin switched off are not offered.
+                const disabled = JSON.parse(localStorage.getItem("voxa-disabled-languages") || "[]");
+
                 [["Featured", featured], ["All languages", all.concat(FEATURED.filter(x => !featured.includes(x)))]].forEach(([title, group]) => {
 
-                    const matches = group.filter(x => x.name.toLowerCase().includes(query));
+                    const matches = group.filter(x => !disabled.includes(x.code) && x.name.toLowerCase().includes(query));
 
                     if (!matches.length) return;
 
@@ -189,6 +192,8 @@ const VoxaLang = (() => {
 
     return {
         current,
+        all: () => [...FEATURED, ...all],
+        choose,
         ready,
         unsupported,
         canSpeak,

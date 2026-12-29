@@ -5,7 +5,7 @@
     if (!VOXA_ONLINE) return;
 
     const KEYS = ["voxa-profile", "voxa-preferences", "voxa-tasks",
-        "voxa-reminders", "voxa-ideas", "voxa-joined"];
+        "voxa-reminders", "voxa-ideas", "voxa-joined", "voxa-minutes"];
     const BASE = "voxa-synced";   // what this device and the server last agreed on
 
     let ready = false;            // nothing is sent before the server has been read

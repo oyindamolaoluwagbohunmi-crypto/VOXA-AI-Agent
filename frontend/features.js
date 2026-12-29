@@ -132,7 +132,7 @@
     on("stSignOut", () => $id("logoutButton").click());
 
     each("[data-privacy]", link => link.addEventListener("click", () => VoxaUI.dialog("Privacy",
-        "VOXA saves voice transcripts on its server. In the app you see only your own; whoever runs the server can access the saved files. Audio is not saved. Your profile, settings, tasks, reminders and ideas are saved in this browser and with your account on VOXA's server, so your other devices show them. Speech and replies are processed by the AI providers VOXA uses.")));
+        "VOXA saves voice transcripts on its server. In the app you see only your own; whoever runs the server can access the saved files. Audio is not saved. Your profile, settings, tasks, reminders and ideas are saved in this browser and with your account on VOXA's server, so your other devices show them. VOXA's administrator can see your account details and conversation transcripts to run and protect the service. Speech and replies are processed by the AI providers VOXA uses.")));
 
     on("callLearn", () => VoxaUI.dialog("Calling VOXA",
         "Phone calling is coming soon. When it is ready you will dial the VOXA number from any phone and talk. Until then, use Start Talking on Home."));
@@ -149,6 +149,10 @@
         speakText("This is how I will sound.");
     }));
     pickVoice(loadStoredObject(STORAGE_KEYS.preferences).voicePitch || voices[0].dataset.pitch);
+    // Remember a choice made by hand, so the admin's default does not replace it.
+    const chose = () => localStorage.setItem("voxa-voice-chosen", "1");
+    voices.forEach(item => item.addEventListener("click", chose));
+    $id("stSpeed").addEventListener("change", chose);
     on("stDefault", () => pickVoice(voices[0].dataset.pitch));
 
     /* Language switches choose what the picker features. */

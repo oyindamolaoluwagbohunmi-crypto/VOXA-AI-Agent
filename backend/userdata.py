@@ -5,7 +5,7 @@ import os
 
 KEYS = (
     "voxa-profile", "voxa-preferences", "voxa-tasks",
-    "voxa-reminders", "voxa-ideas", "voxa-joined"
+    "voxa-reminders", "voxa-ideas", "voxa-joined", "voxa-minutes"
 )
 MAX_CHARS = 200_000
 

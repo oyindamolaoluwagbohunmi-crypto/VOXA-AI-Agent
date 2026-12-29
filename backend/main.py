@@ -22,7 +22,8 @@ from backend.session_manager import (
     drop_sessions
 )
 
-from backend import accounts, auth, mailer, push, userdata
+from backend import accounts, auth, control, mailer, push, userdata
+from backend.admin import router as admin_router
 from backend.conversation_engine import process_message
 from backend.history import (
     delete_conversations,
@@ -65,6 +66,7 @@ app.add_middleware(
 # CONNECT TWILIO WEBSOCKET ROUTER
 
 app.include_router(twilio_router)
+app.include_router(admin_router)
 
 
 # PROTECT PRIVATE ROUTES
@@ -79,7 +81,7 @@ PUBLIC_PATHS = (
     "/auth/signup", "/auth/login",
     "/auth/forgot", "/auth/reset", "/auth/verify",
     "/auth/delete",
-    "/push/tick"
+    "/push/tick", "/config"
 )
 
 # What a signed-in visitor may use, and which of those cost AI credit.
@@ -118,7 +120,17 @@ async def protect_private_routes(request: Request, call_next):
     parts = path.split("/") + ["", ""]
     user = auth.read_user(request)
 
+    # The admin routes check for the owner themselves.
+    if parts[1] == "admin":
+        return await call_next(request)
+
     if user and parts[1] in USER_PATHS:
+
+        if parts[1] != "conversations" and await run_in_threadpool(control.is_suspended, user["sub"]):
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Your account is suspended."}
+            )
 
         # A voice session belongs to the account that started it.
         if parts[1] == "sessions" and parts[2]:
@@ -131,6 +143,12 @@ async def protect_private_routes(request: Request, call_next):
                 )
 
         costs_credit = path.endswith("/chat") or parts[1] in ("transcribe", "speak")
+
+        if costs_credit and not auth.is_owner(user):
+            maintenance = (await run_in_threadpool(control.settings))["maintenance"]
+
+            if maintenance["on"]:
+                return JSONResponse(status_code=503, content={"detail": maintenance["message"]})
 
         if costs_credit and not auth.within_daily_limit(user):
             return JSONResponse(
@@ -215,6 +233,8 @@ def sign_in(data: GoogleSignIn):
 
 def signed_in(user, **extra):
     """Keep the person signed in with a signed, HTTP-only cookie."""
+
+    control.seen(user)
 
     response = JSONResponse({"email": user["email"], "name": user.get("name"), **extra})
     response.set_cookie(
@@ -365,6 +385,8 @@ def delete_account(data: DeleteAccount, request: Request):
         if userdata.configured():
             userdata.delete(user["sub"])
 
+        control.forget(user["sub"])
+
         if push.configured():
             push.delete_email(user["email"])
 
@@ -399,6 +421,15 @@ def sign_out():
     response.delete_cookie(auth.COOKIE)
 
     return response
+
+
+# WHAT EVERY PAGE OF THE APP NEEDS TO KNOW (nothing private)
+
+@app.get("/config")
+def app_config():
+    settings = control.settings()
+
+    return {key: settings[key] for key in ("disabled_languages", "voice", "maintenance")}
 
 
 # HEALTH CHECK
@@ -695,6 +726,10 @@ def data_call(request, action, *args):
 
 @app.get("/data")
 def read_data(request: Request):
+    # The app reads this each time it opens, so it also records who is active.
+    if request.state.user:
+        control.seen(request.state.user)
+
     return {"data": data_call(request, userdata.read)}
 
 

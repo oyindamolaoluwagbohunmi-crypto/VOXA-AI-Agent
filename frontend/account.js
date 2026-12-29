@@ -28,6 +28,8 @@ const VOXA_ONLINE = !["localhost", "127.0.0.1"].includes(location.hostname);
         const response = await send(url, options);
         const mine = String(url).startsWith(API_URL) && !String(url).includes("/auth/");
         if (mine && response.status === 401) leave("Please sign in with Google again.");
+        if (mine && response.status === 403) response.clone().json()
+            .then(data => showToast(data.detail, "error")).catch(() => {});
         if (mine && response.status === 429) showToast("You have reached today's VOXA limit. Try again tomorrow.", "error");
         return response;
     };

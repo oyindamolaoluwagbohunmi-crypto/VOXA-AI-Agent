@@ -62,7 +62,7 @@ def verify_google(credential):
     if not info.get("email_verified"):
         raise ValueError("This Google email is not verified.")
 
-    return {"sub": info["sub"], "email": info["email"]}
+    return {"sub": info["sub"], "email": info["email"], "name": info.get("name")}
 
 
 def _sign(payload):
