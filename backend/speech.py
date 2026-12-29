@@ -1,6 +1,7 @@
 """Voices made by the backend: Yoruba, and natural English voices."""
 import io
 import os
+import time
 import wave
 from pathlib import Path
 
@@ -32,6 +33,8 @@ def transcribe_yoruba(audio, extension):
 
     client = Groq(api_key=api_key, timeout=30.0, max_retries=0)
 
+    started = time.perf_counter()
+
     result = client.audio.transcriptions.create(
         file=(f"speech.{extension}", audio),
         model="whisper-large-v3",
@@ -39,6 +42,8 @@ def transcribe_yoruba(audio, extension):
         prompt=YORUBA_PROMPT,
         temperature=0
     )
+
+    print(f"Yoruba transcription time: {time.perf_counter() - started:.2f} seconds")
 
     return result.text.strip()
 
@@ -72,6 +77,10 @@ async def speak_english(text, voice):
     return bytes(audio)
 
 
+# The lite model answers sooner. The full model is the backup if it fails.
+YORUBA_MODELS = ("gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts")
+
+
 def speak_yoruba(text, male=False):
     """Return a .wav recording of Gemini reading the text aloud."""
 
@@ -85,16 +94,29 @@ def speak_yoruba(text, male=False):
         http_options={"api_version": "v1beta", "timeout": 45000}
     )
 
-    response = client.models.generate_content(
-        model="gemini-3.8-flash-tts",
-        contents=text,
-        config={
-            "response_modalities": ["AUDIO"],
-            "speech_config": {"voice_config": {"voice": "Puck" if male else "Kore"}}
-        }
-    )
+    for model in YORUBA_MODELS:
 
-    audio = response.candidates[0].content.parts[0].inline_data.data
+        started = time.perf_counter()
+
+        try:
+            response = client.models.generate_content(
+                model=model,
+                contents=text,
+                config={
+                    "response_modalities": ["AUDIO"],
+                    "speech_config": {"voice_config": {"voice": "Puck" if male else "Kore"}}
+                }
+            )
+            audio = response.candidates[0].content.parts[0].inline_data.data
+
+        except Exception as error:
+            if model == YORUBA_MODELS[-1]:
+                raise
+            print(f"Yoruba voice: {model} failed ({type(error).__name__})")
+
+        else:
+            print(f"Yoruba voice time: {time.perf_counter() - started:.2f} seconds ({model})")
+            break
 
     if audio[:4] == b"RIFF":
         return audio

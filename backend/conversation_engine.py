@@ -1,6 +1,7 @@
 import re
 import time
 import unicodedata
+from datetime import datetime, timedelta, timezone
 
 from backend.session_manager import get_session, add_message
 from backend.ai_provider_manager import get_ai_response
@@ -20,8 +21,10 @@ Everything you write is spoken aloud to a caller.
 - Use plain spoken sentences. No lists, numbering, Markdown, symbols,
   emojis or headings.
 - Reply in the language of the caller's latest message, and switch when
-  the caller switches. This includes English, Nigerian Pidgin, Yoruba,
-  Igbo and Hausa.
+  the caller switches.
+- You can converse in many languages, including English, Nigerian Pidgin,
+  Yoruba, Igbo, Hausa, Spanish, French, German, Portuguese, Arabic, Hindi
+  and Chinese. Never say you only speak some of these.
 - When asked to translate, give the translation directly.
 
 What you can do: hold a conversation, answer questions from what you
@@ -35,11 +38,21 @@ Appointment on Home to save a reminder.
 """
 
 
+# Nigeria is one hour ahead of UTC all year.
+NIGERIA = timezone(timedelta(hours=1))
+
+
 def build_instruction(language="auto"):
+
+    now = datetime.now(NIGERIA)
+    instruction = VOICE_INSTRUCTION + (
+        f"\nRight now it is {now:%A}, {now.day} {now:%B %Y}, {now:%H:%M} "
+        "Nigerian time. Use this when asked for the date or time."
+    )
 
     if language and language.lower() == "yoruba":
 
-        return VOICE_INSTRUCTION + (
+        return instruction + (
             "\nThe caller is speaking Yoruba. Their words come from imperfect "
             "speech recognition and may be misspelled, so work out the meaning "
             "from how they sound. Reply in simple Yoruba. If the meaning is "
@@ -48,12 +61,12 @@ def build_instruction(language="auto"):
 
     if language and language.lower() != "auto":
 
-        return VOICE_INSTRUCTION + (
+        return instruction + (
             f"\nThe caller's preferred language is {language}. "
             "Reply in that language unless the caller switches."
         )
 
-    return VOICE_INSTRUCTION
+    return instruction
 
 
 def clean_for_speech(text):

@@ -40,8 +40,11 @@ const VoxaLang = (() => {
 
         const item = [...FEATURED, ...all].find(x => x.code === chosen) || FEATURED[0];
 
-        // Pidgin has no browser voice, so an English voice reads it.
-        return { ...item, speech: item.code === "pcm-NG" ? "en-NG" : item.code };
+        // Pidgin has no browser voice, so a Nigerian English voice reads it.
+        // Plain English gets a general voice; VOXA still listens with en-NG.
+        const speech = { "pcm-NG": "en-NG", "en-NG": "en-US" }[item.code] || item.code;
+
+        return { ...item, speech };
 
     }
 

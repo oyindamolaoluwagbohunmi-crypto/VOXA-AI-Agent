@@ -2698,6 +2698,27 @@ function speakText(text, updateStatus = true, deviceOnly = false) {
    32. PLAY SPEECH QUEUE
 ========================================================= */
 
+// Android writes "en_US", other browsers "en-US".
+function englishVoice(language) {
+
+    const lang = voice => voice.lang.replace("_", "-");
+    const nigerian = language === "en-NG";
+    const suits = voice => nigerian
+        ? lang(voice) === "en-NG"
+        : lang(voice).startsWith("en") && lang(voice) !== "en-NG";
+
+    // The voice chosen in Settings wins if it has the right accent.
+    if (selectedVoice && suits(selectedVoice)) return selectedVoice;
+
+    const voices = speechSynthesis.getVoices().filter(suits);
+
+    // A voice stored on the device starts sooner than an online one.
+    return voices.find(voice => lang(voice) === language && voice.localService)
+        || voices.find(voice => lang(voice) === language)
+        || voices[0];
+
+}
+
 function speakNextChunk(generation) {
 
     if (generation !== speechGeneration) return;
@@ -2751,7 +2772,14 @@ function speakNextChunk(generation) {
 
     utterance.lang = selectedLanguage;
 
-    if (selectedVoice) {
+    // English and Pidgin need the right accent, not just any English voice.
+    if (selectedLanguage === "en-US" || selectedLanguage === "en-NG") {
+
+        const accentVoice = englishVoice(selectedLanguage);
+
+        if (accentVoice) utterance.voice = accentVoice;
+
+    } else if (selectedVoice) {
 
         const languageCode =
             selectedLanguage.split("-")[0].toLowerCase();
