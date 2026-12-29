@@ -1,4 +1,4 @@
-"""Speech for languages the browser cannot handle (currently Yoruba)."""
+"""Voices made by the backend: Yoruba, and natural English voices."""
 import io
 import os
 import wave
@@ -43,7 +43,36 @@ def transcribe_yoruba(audio, extension):
     return result.text.strip()
 
 
-def speak_yoruba(text):
+# The four English voices. Edge TTS is Microsoft's read-aloud service, used
+# without a key. It is unofficial and can stop working, so the browser falls
+# back to its own voice.
+ENGLISH_VOICES = {
+    "en-female": "en-US-AriaNeural",
+    "en-male": "en-US-GuyNeural",
+    "ng-female": "en-NG-EzinneNeural",
+    "ng-male": "en-NG-AbeoNeural"
+}
+
+
+async def speak_english(text, voice):
+    """Return an .mp3 recording of one of the four voices."""
+
+    # Imported here so VOXA still starts if the package is not installed.
+    import edge_tts
+
+    audio = bytearray()
+
+    async for chunk in edge_tts.Communicate(text, ENGLISH_VOICES[voice]).stream():
+        if chunk["type"] == "audio":
+            audio.extend(chunk["data"])
+
+    if not audio:
+        raise RuntimeError("No audio was returned.")
+
+    return bytes(audio)
+
+
+def speak_yoruba(text, male=False):
     """Return a .wav recording of Gemini reading the text aloud."""
 
     api_key = os.getenv("GEMINI_API_KEY")
@@ -61,7 +90,7 @@ def speak_yoruba(text):
         contents=text,
         config={
             "response_modalities": ["AUDIO"],
-            "speech_config": {"voice_config": {"voice": "Kore"}}
+            "speech_config": {"voice_config": {"voice": "Puck" if male else "Kore"}}
         }
     )
 

@@ -1,3 +1,4 @@
+import asyncio
 import os
 import secrets
 from pathlib import Path
@@ -31,7 +32,13 @@ from backend.history import (
     list_conversations,
     save_browser_conversation
 )
-from backend.speech import AUDIO_TYPES, speak_yoruba, transcribe_yoruba
+from backend.speech import (
+    AUDIO_TYPES,
+    ENGLISH_VOICES,
+    speak_english,
+    speak_yoruba,
+    transcribe_yoruba
+)
 
 from voice_agent.twilio_handler import (
     router as twilio_router,
@@ -85,7 +92,7 @@ PUBLIC_PATHS = (
 )
 
 # What a signed-in visitor may use, and which of those cost AI credit.
-USER_PATHS = ("sessions", "conversations", "transcribe", "speak", "push", "data")
+USER_PATHS = ("sessions", "conversations", "transcribe", "speak", "voice", "push", "data")
 
 
 def has_api_key(request):
@@ -635,6 +642,7 @@ async def transcribe(request: Request):
 
 class SpeakRequest(BaseModel):
     text: str
+    male: bool = False
 
 
 @app.post("/speak")
@@ -646,7 +654,7 @@ async def speak(request: SpeakRequest):
         raise HTTPException(status_code=400, detail="Text must be 1 to 1500 characters.")
 
     try:
-        audio = await run_in_threadpool(speak_yoruba, text)
+        audio = await run_in_threadpool(speak_yoruba, text, request.male)
 
     except Exception as error:
         print(f"Yoruba voice failed: {type(error).__name__}")
@@ -656,6 +664,32 @@ async def speak(request: SpeakRequest):
         )
 
     return Response(content=audio, media_type="audio/wav")
+
+
+# NATURAL ENGLISH VOICES
+# No AI credit is used, so replies here do not count toward the daily limit.
+
+class VoiceRequest(BaseModel):
+    text: str
+    voice: str
+
+
+@app.post("/voice")
+async def voice(request: VoiceRequest):
+
+    text = request.text.strip()
+
+    if not text or len(text) > 3000 or request.voice not in ENGLISH_VOICES:
+        raise HTTPException(status_code=400, detail="This text or voice cannot be used.")
+
+    try:
+        audio = await asyncio.wait_for(speak_english(text, request.voice), timeout=20)
+
+    except Exception as error:
+        print(f"English voice failed: {type(error).__name__}")
+        raise HTTPException(status_code=502, detail="That voice is unavailable right now.")
+
+    return Response(content=audio, media_type="audio/mpeg")
 
 
 # PAST CONVERSATIONS (read-only)

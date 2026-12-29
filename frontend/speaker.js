@@ -1,4 +1,4 @@
-/* Yoruba only: the backend makes the voice, the browser plays it. */
+/* Voices made by the backend (Yoruba and natural English), played by the browser. */
 const VoxaSpeaker = (() => {
 
     const cache = new Map();    // recent replies, so replaying costs nothing
@@ -72,22 +72,24 @@ const VoxaSpeaker = (() => {
 
     }
 
-    async function fetchVoice(text) {
+    async function fetchVoice(path, body, wait) {
 
-        if (cache.has(text)) return cache.get(text);
+        const key = path + JSON.stringify(body);
 
-        const response = await fetch(`${API_URL}/speak`, {
+        if (cache.has(key)) return cache.get(key);
+
+        const response = await fetch(`${API_URL}${path}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text }),
-            signal: AbortSignal.timeout(60000)
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(wait)
         });
 
         if (!response.ok) throw new Error(`status ${response.status}`);
 
         const url = URL.createObjectURL(await response.blob());
 
-        cache.set(text, url);
+        cache.set(key, url);
 
         if (cache.size > 5) {
             const [oldest, oldUrl] = cache.entries().next().value;
@@ -111,7 +113,8 @@ const VoxaSpeaker = (() => {
 
         try {
 
-            const url = await fetchVoice(text);
+            const slot = VOXA_VOICES[loadStoredObject(STORAGE_KEYS.preferences).voicePitch] || "";
+            const url = await fetchVoice("/speak", { text, male: slot.endsWith("-male") }, 60000);
 
             if (mine !== token) return;
 
@@ -140,6 +143,50 @@ const VoxaSpeaker = (() => {
 
     }
 
-    return { speak, stop };
+    // English and Pidgin. "fallback" uses the device voice if this one fails.
+    async function natural(text, voice, fallback) {
+
+        stop();
+
+        const mine = token;
+
+        isSpeaking = true;
+        setVoxaState("speaking");
+
+        const failed = error => {
+            console.warn("Natural voice unavailable:", error);
+            if (mine !== token) return;
+            stop();
+            fallback();
+        };
+
+        try {
+
+            const url = await fetchVoice("/voice", { text, voice }, 15000);
+
+            if (mine !== token) return;
+
+            audio = player || new Audio();
+            audio.src = url;
+            audio.playbackRate = Number(loadStoredObject(STORAGE_KEYS.preferences).voiceRate) || 1;
+            audio.onended = () => finish();
+
+            // iPhone cannot read the loudness of this format, so the bars just move.
+            if (player) VoxaOrb.hearing(true);
+            else await VoxaOrb.follow(audio);
+
+            if (mine !== token) return;
+
+            await audio.play();
+
+        } catch (error) {
+
+            failed(error);
+
+        }
+
+    }
+
+    return { speak, natural, stop };
 
 })();

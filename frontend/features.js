@@ -132,7 +132,7 @@
     on("stSignOut", () => $id("logoutButton").click());
 
     each("[data-privacy]", link => link.addEventListener("click", () => VoxaUI.dialog("Privacy",
-        "VOXA saves voice transcripts on its server. In the app you see only your own; whoever runs the server can access the saved files. Audio is not saved. Your profile, settings, tasks, reminders and ideas are saved in this browser and with your account on VOXA's server, so your other devices show them. VOXA's administrator can see your account details and conversation transcripts to run and protect the service. Speech and replies are processed by the AI providers VOXA uses.")));
+        "VOXA saves voice transcripts on its server. In the app you see only your own; whoever runs the server can access the saved files. Audio is not saved. Your profile, settings, tasks, reminders and ideas are saved in this browser and with your account on VOXA's server, so your other devices show them. VOXA's administrator can see your account details and conversation transcripts to run and protect the service. Speech and replies are processed by the AI providers VOXA uses. To speak English and Pidgin replies aloud, their text is sent to Microsoft's read-aloud voice service.")));
 
     on("callLearn", () => VoxaUI.dialog("Calling VOXA",
         "Phone calling is coming soon. When it is ready you will dial the VOXA number from any phone and talk. Until then, use Start Talking on Home."));

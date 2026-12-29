@@ -10,3 +10,4 @@ requests
 psycopg[binary]
 pywebpush
 tzdata
+edge-tts>=7.3.1

@@ -205,19 +205,39 @@
     const transcriptText = chat => `${title(chat)}\n${when(chat.date)} · ${nameOf(chat)} · ${langName(chat.language)}\n\n` +
         chat.transcript.map(m => `${m.role === "user" ? "User" : "VOXA"}: ${m.message}`).join("\n\n");
 
-    function speak(text, code) {
+    let preview = null;
+
+    // English and Pidgin samples use the same backend voices as the app.
+    async function speak(text, code, deviceOnly) {
+        preview?.pause();
+        const chosen = draft?.voice || data.settings.voice;
+        let slot = VOXA_VOICES[chosen?.pitch] || "en-female";
+        if (code === "pcm-NG") slot = slot.replace("en-", "ng-");
+
+        if (!deviceOnly && ["en-NG", "pcm-NG"].includes(code)) {
+            const response = await fetch(`${API}/voice`, {
+                method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text, voice: slot })
+            }).catch(() => null);
+            if (response?.ok) {
+                preview = new Audio(URL.createObjectURL(await response.blob()));
+                preview.playbackRate = chosen?.rate || 1;
+                return preview.play().catch(() => toast("Tap again to play.", true));
+            }
+            toast("That voice is unavailable. Using this device's voice.", true);
+        }
+
         if (!("speechSynthesis" in window)) return toast("This browser cannot speak.", true);
         speechSynthesis.cancel();
         const speech = new SpeechSynthesisUtterance(text);
-        speech.lang = code || "en-NG";
-        const chosen = draft?.voice || data.settings.voice;
+        speech.lang = code === "pcm-NG" ? "en-NG" : code || "en-NG";
         if (chosen) { speech.pitch = chosen.pitch; speech.rate = chosen.rate; }
         speechSynthesis.speak(speech);
     }
 
     const SAMPLES = { "yo-NG": "Báwo ni, èmi ni VOXA.", "fr-FR": "Bonjour, je suis VOXA.", "es-ES": "Hola, soy VOXA.",
         "pt-BR": "Olá, eu sou a VOXA.", "hi-IN": "नमस्ते, मैं वोक्सा हूँ।", "ar-SA": "مرحبا، أنا فوكسا.", "pcm-NG": "How far, na VOXA be this." };
-    const sample = code => speak(SAMPLES[code] || "Hello, I am VOXA, the voice that works for you.", code === "pcm-NG" ? "en-NG" : code);
+    const sample = code => speak(SAMPLES[code] || "Hello, I am VOXA, the voice that works for you.", code);
 
     /* ---------- 1. Dashboard ---------- */
 
@@ -654,7 +674,7 @@
 
     /* ---------- 8. System Settings ---------- */
 
-    const VOICES = [["Amara", "Warm • Female", 1.12], ["Emeka", "Calm • Male", .85], ["Zainab", "Energetic • Female", 1.3], ["Tunde", "Deep • Male", .7]];
+    const VOICES = [["Amara", "Female • General", 1.12], ["Emeka", "Male • General", .85], ["Zainab", "Female • Nigerian", 1.3], ["Tunde", "Male • Nigerian", .7]];
     const FLAGS = { "en-NG": "uk", "pcm-NG": "ng", "yo-NG": "ng", "ig-NG": "ng", "ha-NG": "ng" };
     const flag = code => FLAGS[code] === "uk"
         ? '<svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true"><path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#C8102E" stroke-width="1.5" d="M0 0l30 20M30 0L0 20"/><path stroke="#fff" stroke-width="6" d="M15 0v20M0 10h30"/><path stroke="#C8102E" stroke-width="3.5" d="M15 0v20M0 10h30"/></svg>'
@@ -703,7 +723,7 @@
                     <span class="ad-avatar">${name[0]}</span><b>${name}</b><small>${note}</small>${wave(name + note)}</button>`).join("")}</div>
                 <div class="ad-between"><b>Voice Speed</b><span class="tag" id="rateText">${draft.voice.rate.toFixed(1)}x</span></div>
                 <div class="speed"><span aria-hidden="true">🐢</span><input type="range" id="rate" min="0.5" max="2" step="0.1" value="${draft.voice.rate}" aria-label="Voice speed"><span aria-hidden="true">🐇</span></div><div class="axis" style="padding:0 24px"><span>0.5x</span><span>1.0x</span><span>1.5x</span><span>2.0x</span></div>
-                <div class="set-row"><button class="round-play" data-act="preview" aria-label="Play preview">${icon("play")}</button><span><small>Preview voice (device voice)</small>${wave("previewvoice")}</span><button class="ad-btn" data-act="preview">▷ Test Voice</button></div></section>
+                <div class="set-row"><button class="round-play" data-act="preview" aria-label="Play preview">${icon("play")}</button><span><small>Preview voice</small>${wave("previewvoice")}</span><button class="ad-btn" data-act="preview">▷ Test Voice</button></div></section>
             <section class="ad-card">${head("Language Settings", "Enable languages VOXA can speak and understand.", "languages")}
                 ${Object.keys(FLAGS).map(code => {
                     const l = LANGS.find(x => x.code === code);

@@ -8,6 +8,9 @@ const VOXA_PHONE = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
 const VOXA_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
+// The four voices in Settings are stored by pitch (also used by device voices).
+const VOXA_VOICES = { "1.12": "en-female", "0.85": "en-male", "1.3": "ng-female", "0.7": "ng-male" };
+
 const VoxaLang = (() => {
 
     const FEATURED = [

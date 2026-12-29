@@ -2596,7 +2596,7 @@ function splitSpeechIntoChunks(text, maxLength = VOXA_PHONE ? 140 : 220) {
    31. SPEECH SYNTHESIS
 ========================================================= */
 
-function speakText(text, updateStatus = true) {
+function speakText(text, updateStatus = true, deviceOnly = false) {
 
     if (!("speechSynthesis" in window)) {
 
@@ -2616,6 +2616,33 @@ function speakText(text, updateStatus = true) {
     if (!cleanedText) {
 
         setReadyState();
+
+        return;
+
+    }
+
+    // A backend voice may still be playing from the previous reply.
+    VoxaSpeaker.stop();
+
+    // English and Pidgin use a natural voice made by the backend. Signed-out
+    // visitors and failures use the device voice below.
+    const code = VoxaLang.current().code;
+    const signedIn = !VOXA_ONLINE || localStorage.getItem("voxa-auth");
+
+    if ((code === "en-NG" || code === "pcm-NG") && !window.voxaMuted && !deviceOnly && signedIn) {
+
+        const saved = loadStoredObject(STORAGE_KEYS.preferences).voicePitch;
+        let voice = VOXA_VOICES[saved] || "en-female";
+
+        // Pidgin always sounds Nigerian; the female or male choice stays.
+        if (code === "pcm-NG") voice = voice.replace("en-", "ng-");
+
+        speechGeneration++;
+        speechQueue = [];
+        window.speechSynthesis.cancel();
+
+        VoxaSpeaker.natural(cleanedText, voice,
+            () => speakText(text, updateStatus, true));
 
         return;
 
