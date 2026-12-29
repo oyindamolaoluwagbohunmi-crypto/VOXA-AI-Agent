@@ -44,7 +44,6 @@
 
     // Upcoming reminders, with repeating ones moved to their next time.
     function upcoming() {
-        if (VoxaUI.load("voxa-notify", {}).reminders === false) return [];
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
         const now = Date.now();
 
@@ -68,10 +67,19 @@
 
     async function sync() {
         const subscription = await current();
-        if (!subscription || Notification.permission !== "granted" || !signedIn()) return show(false);
-        const response = await post("/push/sync",
-            { subscription: subscription.toJSON(), reminders: upcoming() }).catch(() => null);
-        show(Boolean(response?.ok));
+        const allowed = Boolean(subscription) && Notification.permission === "granted";
+        if (!signedIn()) return show(false);
+
+        // Wait until this browser has the account's latest reminders.
+        if (VOXA_ONLINE && !window.voxaSynced) return show(allowed);
+
+        // Sent even with notifications off here, so your other devices ring.
+        const response = await post("/push/sync", {
+            subscription: allowed ? subscription.toJSON() : null,
+            reminders: upcoming(),
+            muted: VoxaUI.load("voxa-notify", {}).reminders === false
+        }).catch(() => null);
+        show(allowed && Boolean(response?.ok));
     }
 
     function later() {

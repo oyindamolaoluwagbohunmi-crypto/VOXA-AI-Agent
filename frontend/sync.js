@@ -89,12 +89,19 @@
     function sync(read) {
         if (!signedIn() || window.voxaSyncOff) return Promise.resolve();
 
+        if (read) window.voxaSynced = false;
+
         const job = async () => {
             const changed = read || !ready ? await pull() : false;
             await push();
 
             // The pages keep their lists in memory, so load them again.
-            if (changed) location.reload();
+            if (changed) return location.reload();
+
+            if (read && ready) {
+                window.voxaSynced = true;
+                document.dispatchEvent(new Event("voxa:data"));
+            }
         };
 
         running = (running || Promise.resolve()).then(job).catch(() => {});

@@ -790,8 +790,9 @@ class PushReminder(BaseModel):
 
 
 class PushSync(BaseModel):
-    subscription: Subscription
+    subscription: Subscription | None = None
     reminders: list[PushReminder] = Field(max_length=100)
+    muted: bool = False
 
 
 class PushForget(BaseModel):
@@ -823,14 +824,16 @@ def push_key(request: Request):
 def push_sync(data: PushSync, request: Request):
     email = push_email(request)
 
-    if not push.allowed_endpoint(data.subscription.endpoint):
+    if data.subscription and not push.allowed_endpoint(data.subscription.endpoint):
         raise HTTPException(status_code=400, detail="Unknown notification service.")
 
     scheduled = push_call(
         push.sync,
         email,
+        data.subscription and
         {"endpoint": data.subscription.endpoint, "keys": data.subscription.keys},
-        [item.model_dump() for item in data.reminders]
+        [item.model_dump() for item in data.reminders],
+        data.muted
     )
 
     return {"scheduled": scheduled}

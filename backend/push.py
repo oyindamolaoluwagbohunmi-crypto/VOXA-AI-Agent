@@ -120,47 +120,66 @@ def keys():
     return _keys
 
 
-def sync(email, subscription, reminders):
-    """Replace this device's future reminders with the list it sent."""
+def sync(email, subscription, reminders, muted=False):
+    """Give every device of this account the list one of them just sent.
+
+    subscription is None when the sending browser has notifications off, for
+    example a computer whose reminders should still ring on the phone.
+    muted means reminders are switched off in that browser's settings.
+    """
 
     global _next_due
 
-    endpoint = subscription["endpoint"]
+    endpoint = subscription["endpoint"] if subscription else None
     now = int(time.time())
     upcoming = [item for item in reminders[:MAX_REMINDERS] if item["at"] > now]
 
     with _lock, _connect() as db:
 
-        old = db.execute(
-            "SELECT email FROM devices WHERE endpoint = %s", (endpoint,)
-        ).fetchone()
+        if endpoint:
+            old = db.execute(
+                "SELECT email FROM devices WHERE endpoint = %s", (endpoint,)
+            ).fetchone()
 
-        # Someone else now uses this device: remove everything of the last one.
-        # Otherwise keep reminders that are due and still waiting to be sent.
-        if old and old[0] != email:
-            db.execute("DELETE FROM reminders WHERE endpoint = %s", (endpoint,))
+            # Someone else now uses this device: remove everything of the last one.
+            if old and old[0] != email:
+                db.execute("DELETE FROM reminders WHERE endpoint = %s", (endpoint,))
+
+            db.execute(
+                "INSERT INTO devices (endpoint, email, data) VALUES (%s, %s, %s) "
+                "ON CONFLICT (endpoint) DO UPDATE SET email = excluded.email, "
+                "data = excluded.data",
+                (endpoint, email, json.dumps({**subscription, "muted": muted}))
+            )
+
+        if muted:
+            targets = [endpoint] if endpoint else []
+            upcoming = []
         else:
+            targets = [
+                row[0] for row in db.execute(
+                    "SELECT endpoint, data FROM devices WHERE email = %s", (email,)
+                ).fetchall()
+                if not json.loads(row[1]).get("muted")
+            ]
+
+        for target in targets:
+
+            # Keep reminders that are due and still waiting to be sent.
             db.execute(
                 "DELETE FROM reminders WHERE endpoint = %s AND fire_at > %s",
-                (endpoint, now)
+                (target, now)
             )
 
-        db.execute(
-            "INSERT INTO devices (endpoint, email, data) VALUES (%s, %s, %s) "
-            "ON CONFLICT (endpoint) DO UPDATE SET email = excluded.email, "
-            "data = excluded.data",
-            (endpoint, email, json.dumps(subscription))
-        )
+            for item in upcoming:
+                db.execute(
+                    "INSERT INTO reminders (endpoint, id, fire_at, title, repeats, tz) "
+                    "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                    (target, item["id"], item["at"], item["title"],
+                     item["repeat"], item["tz"])
+                )
 
-        for item in upcoming:
-            db.execute(
-                "INSERT INTO reminders (endpoint, id, fire_at, title, repeats, tz) "
-                "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
-                (endpoint, item["id"], item["at"], item["title"],
-                 item["repeat"], item["tz"])
-            )
-
-    if upcoming and _next_due:
+    if upcoming and targets and _next_due:
         _next_due = min(_next_due, min(item["at"] for item in upcoming))
 
     return len(upcoming)
