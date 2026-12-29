@@ -1762,9 +1762,13 @@ recognition.lang = VoxaLang.recognitionCode();
 
         setVoxaState("listening");
 
-        VoxaOrb.startMic();
+        if (!VOXA_PHONE) VoxaOrb.startMic();
 
     };
+
+    recognition.onspeechstart = () => { if (VOXA_PHONE) VoxaOrb.hearing(true); };
+
+    recognition.onspeechend = () => { if (VOXA_PHONE) VoxaOrb.hearing(false); };
 
     recognition.onresult = event => {
 
@@ -1854,6 +1858,10 @@ recognition.lang = VoxaLang.recognitionCode();
         }
 
         setReadyState();
+
+        if (event.error !== "aborted") {
+            showToast(`VOXA could not hear you (${event.error}). Please try again.`, "error");
+        }
 
     };
 
@@ -2540,7 +2548,8 @@ function cleanTextForSpeech(text) {
    30. SPLIT LONG SPEECH
 ========================================================= */
 
-function splitSpeechIntoChunks(text, maxLength = 220) {
+// Phone browsers can cut a long sentence group off, so they get shorter pieces.
+function splitSpeechIntoChunks(text, maxLength = VOXA_PHONE ? 140 : 220) {
 
     const sentences =
         text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
@@ -2765,6 +2774,10 @@ function speakNextChunk(generation) {
 
         setReadyState();
     };
+
+    // Keep a reference: Chrome can discard an utterance early, and then
+    // "onend" never fires and the rest of the reply is not spoken.
+    window.voxaUtterance = utterance;
 
     // Browsers report word positions, not audio, for their own voices.
     utterance.onboundary = () => VoxaOrb.pulse();

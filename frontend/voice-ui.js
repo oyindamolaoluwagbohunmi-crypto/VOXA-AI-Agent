@@ -1,5 +1,10 @@
 /* Language picker and voice orb, shared by all pages. */
 
+// Phones give the microphone to one user at a time: speech recognition OR the
+// waveform's level meter, not both.
+const VOXA_PHONE = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+
 const VOXA_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
@@ -211,6 +216,7 @@ const VoxaOrb = (() => {
     let context = null;
     let frame = 0;
     let wanted = false;
+    let timer = 0;
 
     const bars = () => [...document.querySelectorAll(".vx-orb")]
         .map(orb => [...orb.querySelectorAll(".vx-bar")]);
@@ -228,6 +234,7 @@ const VoxaOrb = (() => {
     function stopMic() {
 
         wanted = false;
+        clearInterval(timer);
         cancelAnimationFrame(frame);
         stream?.getTracks().forEach(track => track.stop());
         context?.close();
@@ -337,6 +344,19 @@ const VoxaOrb = (() => {
 
     }
 
-    return { startMic, stopMic, pulse, follow, followWav };
+    // Phones: move the bars while the recogniser says it can hear speech.
+    function hearing(on) {
+
+        clearInterval(timer);
+        draw();
+
+        if (on) {
+            timer = setInterval(() => draw((i, n) =>
+                Math.random() * (1 - Math.abs(i - (n - 1) / 2) / n)), 120);
+        }
+
+    }
+
+    return { startMic, stopMic, pulse, hearing, follow, followWav };
 
 })();
