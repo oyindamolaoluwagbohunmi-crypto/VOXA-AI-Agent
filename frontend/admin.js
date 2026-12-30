@@ -299,8 +299,8 @@
                 <div class="health"><div class="ring" style="--p:100%"><span>${upText}<br><small class="ad-muted">Uptime</small></span></div>
                 <ul>${meter("API Response", ms(latency), latency ? 100 - latency / 80 : 0)}
                     ${meter("Voice Engine", success === null ? "N/A" : `${success}%`, success || 0)}
-                    ${meter("Database", mb === null ? "N/A" : `${mb.toFixed(1)} MB of 512`, mb === null ? 0 : mb / 5.12)}
-                    ${meter("Storage", `${data.health.disk_used}% used`, data.health.disk_used)}</ul></div>
+                    ${meter("Database", mb === null ? "N/A" : `${mb.toFixed(1)} MB of 1 GB`, mb === null ? 0 : mb / 10.24)}
+                    ${meter("Storage", mb === null ? "N/A" : `${(mb / 10.24).toFixed(1)}% used`, mb === null ? 0 : mb / 10.24)}</ul></div>
                 <div class="ad-row" style="margin-top:10px"><button class="ad-btn" data-act="logs">View Logs</button>${off("Restart Service")}</div>
             </section>
         </div></div>`;

@@ -1,0 +1,13 @@
+/* First-visit tour: a lit area with a note beside it. */
+.vx-tour { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: var(--text); font-family: "DM Sans", sans-serif; }
+.vx-tour::backdrop { background: transparent; }
+.vx-tour-spot { position: fixed; border-radius: 14px; border: 2px solid #6C24CC; box-shadow: 0 0 0 200vmax rgba(4, 4, 20, .72); pointer-events: none; transition: all .25s ease; }
+.vx-tour-plain .vx-tour-spot { border-color: transparent; }
+.vx-tour-card { position: fixed; box-sizing: border-box; width: min(320px, calc(100vw - 16px)); padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); }
+.vx-tour-card h2 { margin: 0 0 6px; font: 700 17px "Manrope", sans-serif; }
+.vx-tour-card p { margin: 0 0 14px; font-size: 14px; line-height: 1.45; }
+.vx-tour-row { display: flex; align-items: center; gap: 8px; }
+.vx-tour-row small { margin-right: auto; }
+.vx-tour-row button { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--text); font: 600 13px "DM Sans", sans-serif; cursor: pointer; }
+.vx-tour-row .vx-tour-next { border-color: #6C24CC; background: #6C24CC; color: #FCFCFC; }
+@media (prefers-reduced-motion: reduce) { .vx-tour-spot { transition: none; } }

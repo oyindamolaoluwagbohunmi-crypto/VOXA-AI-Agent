@@ -3,7 +3,6 @@
 import json
 import os
 import re
-import shutil
 import time
 
 from fastapi import APIRouter, HTTPException, Request
@@ -157,7 +156,6 @@ def admin_data(request: Request):
     try:
         chats = _chats()
         people = _people(chats)
-        disk = shutil.disk_usage("/")
 
         return {
             "me": {"email": me["email"]},
@@ -172,8 +170,7 @@ def admin_data(request: Request):
             "audit": control.audit_log(),
             "health": {
                 "uptime": int(time.time() - control.STARTED),
-                "database_bytes": _database_size(),
-                "disk_used": round(100 * disk.used / disk.total)
+                "database_bytes": _database_size()
             },
             # Whether each is set. The values themselves never leave the server.
             "keys": {
