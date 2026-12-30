@@ -21,19 +21,28 @@
         VoxaUI.dialog(title, text, [["Listen", () => speakText(text)]]);
     }
 
-    async function consult(button, question, done) {
-        const label = button.textContent;
+    async function consult(button, request, done) {
+        const label = [...button.childNodes];
         button.disabled = true;
         button.textContent = "VOXA is thinking…";
-        try { done(await VoxaUI.ask(question)); }
-        catch { showToast("VOXA could not answer just now. Please try again.", "error"); }
+        try {
+            const response = await fetch(`${API_URL}/ideas`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(request),
+                signal: AbortSignal.timeout(60000)
+            });
+            if (!response.ok) throw new Error(`status ${response.status}`);
+            done(await response.json());
+        } catch {
+            showToast("VOXA could not answer just now. Please try again.", "error");
+        }
         button.disabled = false;
-        button.textContent = label;
+        button.replaceChildren(...label);
     }
 
-    const plan = (button, item) => consult(button,
-        `Give a short business plan for "${item.title}" in Nigeria: first steps, costs in naira and a one-line pitch.`,
-        text => show(item.title, text));
+    const plan = (button, item) => consult(button, { plan_for: item.title },
+        data => show(item.title, data.plan));
 
     function make(tag, className, text) {
         const node = document.createElement(tag);
@@ -72,13 +81,11 @@
             `${item.saved ? "Remove bookmark from" : "Bookmark"} ${item.title}`, () => {
                 item.saved = !item.saved;
                 render();
-
-        vxSet(bookmark, "[[star]]");
-
-        bookmark.classList.toggle("is-saved", Boolean(item.saved));
                 grid.querySelector(`[data-idea="${index}"]`)?.focus();
             }, "bi-mark");
 
+        vxSet(bookmark, "[[star]]");
+        bookmark.classList.toggle("is-saved", Boolean(item.saved));
         bookmark.dataset.idea = index;
         bookmark.setAttribute("aria-pressed", String(item.saved));
 
@@ -97,8 +104,8 @@
             vxSet(view, "View Idea [[arrow-right]]");
             foot.append(view);
         }
-        foot.append(action("ıılı", `Hear the idea: ${item.title}`,
-            () => speakText(`${item.title}. ${item.text}`), "bi-hear"));
+        foot.append(vxSet(action("", `Hear the idea: ${item.title}`,
+            () => speakText(`${item.title}. ${item.text}`), "bi-hear"), "[[wave]]"));
 
         node.append(top, make("h2", "", item.title), make("p", "", item.text), facts, foot);
 
@@ -118,7 +125,7 @@
 
         grid.replaceChildren(...shown.map(card));
 
-        if (!shown.length) grid.append(make("p", "db-empty", ideas.length ? "No ideas match." : "Nothing here yet. Tap Generate New Idea."));
+        if (!shown.length) grid.append(make("p", "db-empty", ideas.length ? "No ideas match." : "Nothing here yet. Tap Generate New Ideas."));
 
         store();
 
@@ -156,20 +163,39 @@
     const generate = page.querySelector(".tk-add");
 
     function suggest(button, topic) {
-        const kind = category === "all" ? ""
-            : ` in ${page.querySelector(`[data-cat="${category}"]`).textContent.trim()}`;
-        consult(button, `Suggest one new small business idea${topic || kind} for Nigeria. Say only its name, then a full stop, then two sentences about it.`, text => {
-            const clean = text.replace(/[*#"]/g, "").trim();
-            const cut = clean.search(/[.:\n]/);
-            const title = clean.slice(0, cut > 0 ? cut : 60).trim();
-            ideas.unshift({
-                cat: category === "all" ? "services" : category, label: "VOXA idea", tone: "info", icon: "sparkles",
-                title, short: title, place: "Suggested by VOXA", saved: false, link: true,
-                text: clean.slice(cut > 0 ? cut + 1 : 0).trim(), tags: ["AI suggestion"]
-            });
+        const picked = category;
+        const kind = picked === "all" ? ""
+            : page.querySelector(`[data-cat="${picked}"]`).textContent.trim();
+
+        consult(button, { topic: topic || kind, avoid: ideas.slice(0, 40).map(item => item.title) }, data => {
+            ideas.unshift(...data.ideas.map(idea => ({
+                cat: picked === "all" ? "services" : picked, label: idea.tag || "VOXA idea",
+                tone: "info", icon: "sparkles", title: idea.title, short: idea.title,
+                place: "Suggested by VOXA", saved: false, link: true,
+                text: idea.step ? `${idea.text} First step: ${idea.step}` : idea.text,
+                tags: ["AI suggestion"]
+            })));
+            // New ideas show straight away, whatever was being searched.
+            savedOnly = false;
+            document.getElementById("ideaMore").classList.remove("on");
+            search.value = "";
             render();
         });
     }
+
+    // Saved ideas stay. Everything else goes.
+    document.getElementById("ideaClear").addEventListener("click", () => {
+        const unsaved = ideas.filter(item => !item.saved).length;
+        if (!unsaved) return showToast("There are no unsaved ideas to clear.");
+
+        VoxaUI.dialog("Clear unsaved ideas?",
+            `This removes ${unsaved} idea${unsaved === 1 ? "" : "s"} you have not saved. Saved ideas stay.`,
+            [["Clear", () => {
+                ideas.splice(0, ideas.length, ...ideas.filter(item => item.saved));
+                render();
+                showToast("Unsaved ideas cleared.");
+            }]]);
+    });
 
     generate.addEventListener("click", () => suggest(generate));
     page.querySelectorAll("[data-suggest]").forEach(button => button.addEventListener("click",

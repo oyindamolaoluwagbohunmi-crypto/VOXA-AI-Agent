@@ -23,7 +23,7 @@ from backend.session_manager import (
     drop_sessions
 )
 
-from backend import accounts, auth, control, mailer, push, userdata
+from backend import accounts, auth, control, ideas, mailer, push, userdata
 from backend.admin import router as admin_router
 from backend.conversation_engine import process_message
 from backend.history import (
@@ -92,7 +92,7 @@ PUBLIC_PATHS = (
 )
 
 # What a signed-in visitor may use, and which of those cost AI credit.
-USER_PATHS = ("sessions", "conversations", "transcribe", "speak", "voice", "push", "data")
+USER_PATHS = ("sessions", "conversations", "transcribe", "speak", "voice", "push", "data", "ideas")
 
 
 def has_api_key(request):
@@ -161,7 +161,7 @@ async def protect_private_routes(request: Request, call_next):
                     content={"detail": "Session not found"}
                 )
 
-        costs_credit = path.endswith("/chat") or parts[1] in ("transcribe", "speak")
+        costs_credit = path.endswith("/chat") or parts[1] in ("transcribe", "speak", "ideas")
 
         if costs_credit and not auth.is_owner(user):
             maintenance = (await run_in_threadpool(control.settings))["maintenance"]
@@ -613,6 +613,28 @@ def chat_with_voxa(session_id: str, request: ChatRequest):
     save_browser_conversation(get_session(session_id))
 
     return result
+
+
+# BUSINESS IDEAS
+# Its own route, so brainstorming does not fill up Conversations.
+
+class IdeaRequest(BaseModel):
+    topic: str = Field(default="", max_length=80)
+    avoid: list[str] = Field(default=[], max_length=100)
+    plan_for: str = Field(default="", max_length=120)
+
+
+@app.post("/ideas")
+def business_ideas(data: IdeaRequest):
+    try:
+        if data.plan_for:
+            return {"plan": ideas.plan(data.plan_for)}
+
+        return {"ideas": ideas.brainstorm(data.topic, data.avoid)}
+
+    except Exception as error:
+        print(f"Business ideas failed: {type(error).__name__}")
+        raise HTTPException(status_code=502, detail="VOXA could not think of ideas just now.")
 
 
 # YORUBA SPEECH TO TEXT
