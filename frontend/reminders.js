@@ -33,7 +33,7 @@
     const ranges = {
         "Today": () => short(0),
         "Tomorrow": () => short(1),
-        "This Week": () => `${short(2)} – ${short(8)}`,
+        "This Week": () => `${short(2)} to ${short(8)}`,
         "Later": () => "More than a week away",
         "Earlier": () => "Already past"
     };
@@ -58,8 +58,8 @@
         const node = make("div", "rm-row");
         const words = make("div", "tk-words");
         const when = item.group === "Today" || item.group === "Tomorrow" ? item.group : short(item.offset);
-        const voice = make("button", "db-pill", "ıılı Voice");
-        const more = make("button", "tk-more", "⋯");
+        const voice = vxSet(make("button", "db-pill"), "[[wave]] Voice");
+        const more = vxSet(make("button", "tk-more"), "[[more]]");
 
         words.append(make("b", "", item.title),
             make("small", "", `${when} • ${item.time} • Repeat: ${item.repeat}`));
@@ -69,7 +69,7 @@
         voice.title = "Hear this reminder";
         voice.addEventListener("click", () => speakText(item.title));
 
-        node.append(make("i", `rm-icon ${item.tone}`, item.icon), words, voice);
+        node.append(vxSet(make("i", `rm-icon ${item.tone}`), "[[bell]]"), words, voice);
 
         const toggle = make("input", "rm-switch");
 
@@ -181,19 +181,6 @@
     words.addEventListener("click", listen);
     document.querySelector('[data-view="reminders"] .tk-add').addEventListener("click", listen);
 
-    // Home "Book Appointment": saves a reminder only. Nothing is booked.
-    document.querySelector("[data-appointment]").addEventListener("click", () => VoxaUI.dialog(
-        "Appointment reminder",
-        "VOXA will only remind you. It does not book the appointment or contact anyone.",
-        [["Continue", () => {
-            document.querySelector('.sidebar-link[data-view="reminders"]').click();
-            VoxaUI.dictate("Say what the appointment is", text => {
-                heard(text);
-                words.value = `Appointment: ${text}`;
-                showToast("Now check the date and time, then add the reminder.");
-            });
-        }]]));
-
     document.getElementById("remAdd").addEventListener("click", () => {
 
         if (!words.value) return listen();
@@ -202,7 +189,7 @@
         reminders.push({
             id: Date.now(), title: words.value, due: day.value, time: clockText(time.value), at: time.value,
             repeat: repeat.value, voice: document.getElementById("remSpeak").checked,
-            icon: "🔔", tone: "accent"
+            icon: "bell", tone: "accent"
         });
         const appointment = words.value.startsWith("Appointment: ");
         words.value = "";

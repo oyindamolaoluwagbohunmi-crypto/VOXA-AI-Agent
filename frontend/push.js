@@ -25,7 +25,7 @@
 
     function show(on) {
         window.voxaPushOn = on;
-        button.textContent = on ? "✓ Phone notifications on" : "🔔 Turn on phone notifications";
+        vxSet(button, on ? "[[check]] Phone notifications on" : "[[bell]] Turn on phone notifications");
     }
 
     // Gets the server's public key ready, so a tap can subscribe straight away.
@@ -35,8 +35,15 @@
             const response = await fetch(`${API_URL}/push/key`, { credentials: "include" });
             if (!response.ok) throw new Error("not set up");
             publicKey = (await response.json()).key;
-            await navigator.serviceWorker.register("sw.js");
-            registration = await navigator.serviceWorker.ready;
+            // One worker for both addresses, so a device is never notified twice.
+            const worker = location.port === "5500" ? "sw.js" : "/app/sw.js";
+            const found = await navigator.serviceWorker.register(worker);
+            const starting = found.installing || found.waiting;
+            if (!found.active && starting) {
+                await new Promise(done => starting.addEventListener("statechange",
+                    () => { if (starting.state === "activated") done(); }));
+            }
+            registration = found;
             await sync();
         })().catch(() => { starting = null; });
         return starting;

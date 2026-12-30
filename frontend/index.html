@@ -4,7 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="Meet VOXA — The voice that works for you. Your intelligent multilingual voice-first AI assistant.">
+    <meta name="description" content="VOXA is a voice assistant for everyday tasks, reminders and ideas. Speak in English, Pidgin, Yoruba and more languages.">
+    <link rel="canonical" href="https://voxas.app/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="VOXA">
+    <meta property="og:title" content="VOXA | The voice that works for you">
+    <meta property="og:description" content="VOXA is a voice assistant for everyday tasks, reminders and ideas. Speak in English, Pidgin, Yoruba and more languages.">
+    <meta property="og:url" content="https://voxas.app/">
+    <meta property="og:image" content="https://voxas.app/assets/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="assets/icon-192.png">
 
     <meta name="theme-color" content="#0C0424">
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -13,7 +24,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="assets/icon-180.png">
 
-    <title>VOXA — The voice that works for you.</title>
+    <title>VOXA | The voice that works for you</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +35,7 @@
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="landing.css">
     <link rel="stylesheet" href="app.css">
+    <link rel="stylesheet" href="icons.css">
 </head>
 
 <body data-voxa-state="ready">
@@ -52,7 +64,7 @@
             <button class="lp-btn lp-btn-line" data-auth="signup">Get Started</button>
         </div>
 
-        <button class="lp-menu" id="publicMenuToggle" aria-label="Open navigation">☰</button>
+        <button class="lp-menu" id="publicMenuToggle" aria-label="Open navigation"><vx-i class="ico-menu" aria-hidden="true"></vx-i></button>
     </header>
 
     <main>
@@ -61,12 +73,12 @@
             <h1>A voice agent you can <span>call.</span></h1>
             <p>Meet VOXA, your AI voice agent that speaks naturally and follows your language.
                <strong>English, Pidgin, Yoruba</strong> and many more.</p>
-            <button class="lp-btn lp-btn-line" disabled>☎ Call VOXA · coming soon</button>
+            <button class="lp-btn lp-btn-line" disabled><vx-i class="ico-phone" aria-hidden="true"></vx-i> Call VOXA · coming soon</button>
         </section>
 
         <section class="lp-demo" id="voiceDemo">
             <div class="lp-demo-voice">
-                <span class="lp-pill">● LIVE VOICE DEMO</span>
+                <span class="lp-pill"><vx-i class="ico-dot" aria-hidden="true"></vx-i> LIVE VOICE DEMO</span>
                 <h2>Try the <span>voice demo.</span></h2>
                 <p>Choose your language, then just talk. No typing. No chatbot.</p>
 
@@ -94,7 +106,7 @@
 
             <div class="lp-cards">
                 <article>
-                    <i aria-hidden="true">☎</i>
+                    <i aria-hidden="true"><vx-i class="ico-phone" aria-hidden="true"></vx-i></i>
                     <div>
                         <h3>Call on any phone via Twilio</h3>
                         <p>No app download needed. Just pick up and talk. Phone calling is coming soon.</p>
@@ -102,7 +114,7 @@
                 </article>
 
                 <article id="languages">
-                    <i aria-hidden="true">🌐</i>
+                    <i aria-hidden="true"><vx-i class="ico-globe" aria-hidden="true"></vx-i></i>
                     <div>
                         <h3>Speaks your language</h3>
                         <p>VOXA is built to follow how you speak, including when you switch mid-conversation. Support varies by language and device.</p>
@@ -111,7 +123,7 @@
                 </article>
 
                 <article>
-                    <i aria-hidden="true">⚡</i>
+                    <i aria-hidden="true"><vx-i class="ico-bolt" aria-hidden="true"></vx-i></i>
                     <div>
                         <h3>Gets work done</h3>
                         <p>Reminders and follow-ups while VOXA is open, so you can focus on what matters.</p>
@@ -123,7 +135,7 @@
         <section class="lp-why" id="pricing">
             <span class="lp-eyebrow">PRICING</span>
             <h2>Plans and pricing. Payments are not switched on yet.</h2>
-            <div class="lp-cards"><article><div><h3>Free</h3><p class="lp-price">₦0 <small>/ month</small></p><p>For trying VOXA</p><p>✓ 30 browser voice minutes / month</p><p>✓ 5 phone minutes trial total</p><p>✓ Every available language</p><p>✓ Community support</p><p>✓ Basic voice &amp; tasks</p></div></article><article><div><h3>Pro</h3><p class="lp-price">₦7,500 <small>/ month</small></p><p>For everyday productivity</p><p>✓ 300 browser voice minutes / month</p><p>✓ 30 phone minutes / month</p><p>✓ Every available language</p><p>✓ Advanced voice &amp; priority support</p><p>✓ Smart reminders &amp; tasks</p></div></article><article><div><h3>Business</h3><p class="lp-price">₦15,000 <small>/ month</small></p><p>For teams &amp; scale</p><p>✓ 800 browser voice minutes / month</p><p>✓ 75 phone minutes / month</p><p>✓ Every available language</p><p>✓ Team workspace &amp; API access</p><p>✓ Dedicated support</p></div></article></div>
+            <div class="lp-cards"><article><div><h3>Free</h3><p class="lp-price">₦0 <small>/ month</small></p><p>For trying VOXA</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> 30 browser voice minutes / month</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> 5 phone minutes trial total</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> Every available language</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> Community support</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> Basic voice &amp; tasks</p></div></article><article><div><h3>Pro</h3><p class="lp-price">₦7,500 <small>/ month</small></p><p>For everyday productivity</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> 300 browser voice minutes / month</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> 30 phone minutes / month</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> Every available language</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> Advanced voice &amp; priority support</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> Smart reminders &amp; tasks</p></div></article><article><div><h3>Business</h3><p class="lp-price">₦15,000 <small>/ month</small></p><p>For teams &amp; scale</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> 800 browser voice minutes / month</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> 75 phone minutes / month</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> Every available language</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> Team workspace &amp; API access</p><p><vx-i class="ico-check" aria-hidden="true"></vx-i> Dedicated support</p></div></article></div>
             <p class="db-note">Extra phone minutes: ₦250/min. Inbound calls only; outbound calls are not included.</p>
         </section>
 
@@ -148,7 +160,7 @@
 ===================================================== -->
 
 <div id="authArea" class="hidden">
-    <div class="au-top"><button id="backToWebsite">← Back to website</button><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button></div>
+    <div class="au-top"><button id="backToWebsite"><vx-i class="ico-arrow-left" aria-hidden="true"></vx-i> Back to website</button><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button></div>
     <div class="au-card">
         <svg class="vx-logo au-logo" role="img" aria-label="VOXA, the voice that works for you" viewBox="0 0 3813.74 1440.49"><use href="#voxa-logo"/></svg>
 
@@ -159,7 +171,7 @@
             <form id="signinForm">
                 <label for="signinEmail">Email</label><input type="email" id="signinEmail" placeholder="you@example.com"  required><label for="signinPassword">Password</label><span class="au-pass"><input type="password" id="signinPassword" placeholder="Enter your password"  required><button type="button" data-show-password="signinPassword">Show</button></span>
                 <button type="button" class="au-link" data-auth-view="forgot">Forgot password?</button>
-                <button type="submit" class="au-submit">Continue →</button>
+                <button type="submit" class="au-submit">Continue <vx-i class="ico-arrow-right" aria-hidden="true"></vx-i></button>
             </form>
         </section>
         <section class="auth-form-view hidden" id="signupView">
@@ -168,7 +180,7 @@
             <div class="au-tabs"><button type="button" data-auth-view="signin">Sign In</button><button type="button" data-auth-view="signup" class="on" aria-current="page">Create Account</button></div>
             <form id="signupForm">
                 <label for="signupName">Full Name</label><input type="text" id="signupName" placeholder="e.g. Adaeze Okafor"  required><label for="signupEmail">Email</label><input type="email" id="signupEmail" placeholder="you@example.com"  required><label for="signupPassword">Password</label><span class="au-pass"><input type="password" id="signupPassword" placeholder="Enter a strong password" minlength="8" required><button type="button" data-show-password="signupPassword">Show</button></span><small>At least 8 characters</small>
-                <button type="submit" class="au-submit">Create Account →</button>
+                <button type="submit" class="au-submit">Create Account <vx-i class="ico-arrow-right" aria-hidden="true"></vx-i></button>
             </form>
         </section>
         <section class="auth-form-view hidden" id="forgotView">
@@ -176,7 +188,7 @@
             <p class="au-sub">We'll email you a link to choose a new one.</p>
             <form id="forgotForm">
                 <label for="forgotEmail">Email</label><input type="email" id="forgotEmail" placeholder="you@example.com" required>
-                <button type="submit" class="au-submit">Send reset link →</button>
+                <button type="submit" class="au-submit">Send reset link <vx-i class="ico-arrow-right" aria-hidden="true"></vx-i></button>
                 <button type="button" class="au-link" data-auth-view="signin">Back to sign in</button>
             </form>
         </section>
@@ -185,7 +197,7 @@
             <p class="au-sub">Use at least 8 characters.</p>
             <form id="resetForm">
                 <label for="resetPassword">New password</label><span class="au-pass"><input type="password" id="resetPassword" placeholder="Enter a new password" minlength="8" maxlength="128" required><button type="button" data-show-password="resetPassword">Show</button></span>
-                <button type="submit" class="au-submit">Save password →</button>
+                <button type="submit" class="au-submit">Save password <vx-i class="ico-arrow-right" aria-hidden="true"></vx-i></button>
                 <button type="button" class="au-link" data-auth-view="signin">Back to sign in</button>
             </form>
         </section>
@@ -208,14 +220,14 @@
 <button id="sidebarClose" class="db-close" aria-label="Close sidebar">×</button>
 <a href="#" class="db-logo"><svg class="vx-logo" role="img" aria-label="VOXA, the voice that works for you" viewBox="0 0 3813.74 1440.49"><use href="#voxa-logo"/></svg></a>
 <nav><button class="sidebar-link active" data-view="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button class="sidebar-link" data-view="conversations"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z M8 10h.01M12 10h.01M16 10h.01"/></svg><span>Conversations</span></button><button class="sidebar-link" data-view="tasks"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M8 12l3 3 5-6"/></svg><span>Tasks</span></button><button class="sidebar-link" data-view="reminders"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg><span>Reminders</span></button><button class="sidebar-link" data-view="business-ideas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6 M10 21h4 M12 3a6 6 0 0 1 4 10.5L15 15H9l-1-1.5A6 6 0 0 1 12 3z"/></svg><span>Business Ideas</span></button><button class="sidebar-link" data-view="call"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span>Call</span></button><button class="sidebar-link" data-view="billing"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z M3 10h18"/></svg><span>Billing</span></button><button class="sidebar-link" data-view="settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Settings</span></button></nav>
-<div class="db-promo db-pro"><strong>✦ VOXA Pro</strong><p>Unlock advanced voice &amp; productivity</p><button data-goto="billing">Upgrade</button></div>
-<div class="db-promo db-usage"><strong>Usage</strong><p>Free plan: <span id="homeUsed">0</span> of 30 browser voice min this month</p><button data-goto="billing">Upgrade Plan →</button></div>
+<div class="db-promo db-pro"><strong><vx-i class="ico-sparkle" aria-hidden="true"></vx-i> VOXA Pro</strong><p>Unlock advanced voice &amp; productivity</p><button data-goto="billing">Upgrade</button></div>
+<div class="db-promo db-usage"><strong>Usage</strong><p>Free plan: <span id="homeUsed">0</span> of 30 browser voice min this month</p><button data-goto="billing">Upgrade Plan <vx-i class="ico-arrow-right" aria-hidden="true"></vx-i></button></div>
 <div class="db-user"><span class="profile-avatar">V</span><span><b class="topbar-user-name">My Account</b><small id="sidebarUserEmail"></small></span>
-<button id="userMore" aria-label="Account menu" aria-expanded="false">⋯</button>
+<button id="userMore" aria-label="Account menu" aria-expanded="false"><vx-i class="ico-more" aria-hidden="true"></vx-i></button>
 <div id="userMenu" class="hidden"><button data-goto="settings">Settings</button><button id="logoutButton">Sign out</button></div></div>
 </aside>
 <main class="db-main"><section class="dashboard-view active" data-view="home">
-<header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+<header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar"><vx-i class="ico-menu" aria-hidden="true"></vx-i></button>
 <div><h1 data-greeting>Good day</h1><p>Here's what's happening with VOXA today.</p></div>
 <div class="db-tools"><input type="search" class="db-search" placeholder="Search anything..." data-filter aria-label="Search anything"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
 <button class="db-round" data-bell title="Today" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
@@ -242,12 +254,12 @@
 <div class="db-card"><div class="db-head"><h2>Today's Tasks</h2><button data-goto="tasks">View All ›</button></div><ul class="db-tasks" id="homeTasks"></ul></div>
 <div class="db-card"><div class="db-head"><h2>Upcoming Reminders</h2><button data-goto="reminders">View All ›</button></div><ul class="db-rem" id="homeReminders"></ul></div>
 <div class="db-card"><div class="db-head"><h2>Quick Actions</h2></div><div class="db-quick">
-<button type="button" class="q-food" data-ask="I want you to translate something for me."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9 M8.5 4v2 M11 6c-1 4-4 7-7 8 M6 9c1 2 3 4 6 5 M13 20l4-9 4 9 M14.5 17h5"/></svg>Translate<small>Ask VOXA</small></button>
-<button type="button" class="q-skill" data-ask="Help me find a skilled person for a job."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M5 21a7 7 0 0 1 14 0"/></svg>Find Skill<small>Advice only</small></button>
-<button type="button" class="q-book" data-appointment><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z M4 10h16M8 3v5M16 3v5"/></svg>Book Appointment<small>Reminder only</small></button>
+<button type="button" class="q-food" data-translate><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9 M8.5 4v2 M11 6c-1 4-4 7-7 8 M6 9c1 2 3 4 6 5 M13 20l4-9 4 9 M14.5 17h5"/></svg>Translate<small>By voice</small></button>
+<button type="button" class="q-skill" data-brainstorm><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.800 1-2.5A6 6 0 0 0 12 3z"/></svg>Brainstorm Ideas<small>By voice</small></button>
+<button type="button" class="q-book" data-add-task><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M8 12l3 3 5-6"/></svg>Add a Task<small>By voice</small></button>
 <button class="q-ask" id="askQuestion"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H9l-5 4z M10 9a2 2 0 1 1 3 2l-1 1 M12 15h.01"/></svg>Ask Question<small>By voice</small></button></div></div>
 </aside></div></section><section class="dashboard-view" data-view="conversations">
-<header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+<header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar"><vx-i class="ico-menu" aria-hidden="true"></vx-i></button>
 <div><h1>Conversations</h1><p>History · View and manage your past voice conversations.</p></div>
 <div class="db-tools"><input type="search" class="db-search" placeholder="Search anything..." data-filter aria-label="Search anything"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
 <button class="db-round" data-bell title="Today" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
@@ -259,7 +271,7 @@
 <div class="db-bar"><span id="convChips"><button class="db-pill on" data-chip="all">All</button><button class="db-pill" data-chip="today">Today</button><button class="db-pill" data-chip="week">This week</button><button class="db-pill" data-chip="english">English</button><button class="db-pill" data-chip="pidgin">Pidgin</button></span><span id="convCount"></span></div>
 <div id="convList" aria-live="polite"></div></div>
 <div class="db-card db-detail" id="convDetail"></div>
-</div></section><section class="dashboard-view" data-view="tasks"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+</div></section><section class="dashboard-view" data-view="tasks"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar"><vx-i class="ico-menu" aria-hidden="true"></vx-i></button>
 <div><h1>Tasks</h1><p>Stay on top of what matters. VOXA will remind you.</p></div>
 <div class="db-tools"><input type="search" class="db-search" id="taskSearch" placeholder="Search tasks..." aria-label="Search tasks"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
 <button class="db-round" data-bell title="Today" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
@@ -267,8 +279,8 @@
 <div class="tk-bar"><p>Your tasks are saved on this device.</p>
 <button class="tk-add">+ Add Task <small>by voice</small></button></div>
 <div class="tk-stats">
-<div class="tk-stat pending"><i>◷</i><div>Pending<strong data-count="pending">0</strong><small>tasks to do</small></div></div>
-<div class="tk-stat completed"><i>✓</i><div>Completed<strong data-count="completed">0</strong><small>this week</small></div></div>
+<div class="tk-stat pending"><i><vx-i class="ico-clock" aria-hidden="true"></vx-i></i><div>Pending<strong data-count="pending">0</strong><small>tasks to do</small></div></div>
+<div class="tk-stat completed"><i><vx-i class="ico-check" aria-hidden="true"></vx-i></i><div>Completed<strong data-count="completed">0</strong><small>this week</small></div></div>
 <div class="tk-stat overdue"><i>!</i><div>Overdue<strong data-count="overdue">0</strong><small>needs attention</small></div></div>
 </div>
 <div class="db-card">
@@ -277,7 +289,7 @@
 <div><select id="taskSort" aria-label="Sort tasks"><option value="due">Sort: Due date</option><option value="priority">Sort: Priority</option></select>
 <input type="date" class="db-pill" id="remPick" aria-label="Show one day"></div></div>
 <div id="taskList" aria-live="polite"></div></div>
-</section><section class="dashboard-view" data-view="reminders"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+</section><section class="dashboard-view" data-view="reminders"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar"><vx-i class="ico-menu" aria-hidden="true"></vx-i></button>
 <div><h1>Reminders</h1><p>Voice reminders that keep you on track, your way.</p></div>
 <div class="db-tools"><input type="search" class="db-search" id="remSearch" placeholder="Search reminders..." aria-label="Search reminders"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
 <button class="db-round" data-bell title="Today" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
@@ -289,41 +301,41 @@
 <p class="rm-demo">Turn on phone notifications to be reminded when VOXA is closed.</p>
 <div id="remList" aria-live="polite"></div></div>
 <aside class="db-right">
-<div class="db-card"><div class="db-head"><h2>🎙 Voice Reminder</h2></div>
+<div class="db-card"><div class="db-head"><h2><vx-i class="ico-mic" aria-hidden="true"></vx-i> Voice Reminder</h2></div>
 <p><b>How it works</b></p><p>VOXA reminds you out loud while it is open, and can notify this device when it is closed. Reminder phone calls are coming soon.</p>
-<button type="button" class="db-pill" id="remPush">🔔 Turn on phone notifications</button>
-<div class="rm-sample"><button class="db-round" id="remPlay" aria-label="Play a sample reminder" title="Play a sample reminder">▶</button><span class="db-mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
-<div class="db-card rm-quick"><div class="db-head"><h2>✦ Quick Add</h2></div>
+<button type="button" class="db-pill" id="remPush"><vx-i class="ico-bell" aria-hidden="true"></vx-i> Turn on phone notifications</button>
+<div class="rm-sample"><button class="db-round" id="remPlay" aria-label="Play a sample reminder" title="Play a sample reminder"><vx-i class="ico-play" aria-hidden="true"></vx-i></button><span class="db-mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
+<div class="db-card rm-quick"><div class="db-head"><h2><vx-i class="ico-sparkle" aria-hidden="true"></vx-i> Quick Add</h2></div>
 <input id="remWords" readonly placeholder="Tap and say your reminder" aria-label="Reminder, by voice">
 <div class="rm-pair"><input type="date" id="remDay" aria-label="Date"><input type="time" id="remTime" aria-label="Time"></div>
 <select id="remRepeat" aria-label="Repeat"><option>Never</option><option>Daily</option><option>Weekdays</option><option>Monthly</option><option>Every year</option></select>
 <label><span><b>Voice reminder</b><small>Let VOXA speak this reminder</small></span><input type="checkbox" class="rm-switch" id="remSpeak" checked></label>
 <button class="rm-go" id="remAdd">Add Reminder</button></div>
-<div class="db-card rm-never"><i>🔔</i><div><b>Never miss what matters.</b><p>Set it once. VOXA will remind you with your voice.</p></div></div>
+<div class="db-card rm-never"><i><vx-i class="ico-bell" aria-hidden="true"></vx-i></i><div><b>Never miss what matters.</b><p>Set it once. VOXA will remind you with your voice.</p></div></div>
 </aside></div>
-</section><section class="dashboard-view" data-view="business-ideas"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
-<div><h1>Business Ideas <span class="bi-spark" aria-hidden="true">✦</span></h1><p>AI-powered ideas tailored to Nigeria. Turn inspiration into income.</p></div>
+</section><section class="dashboard-view" data-view="business-ideas"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar"><vx-i class="ico-menu" aria-hidden="true"></vx-i></button>
+<div><h1>Business Ideas <span class="bi-spark" aria-hidden="true"><vx-i class="ico-sparkle" aria-hidden="true"></vx-i></span></h1><p>AI-powered ideas tailored to Nigeria. Turn inspiration into income.</p></div>
 <div class="db-tools"><input type="search" class="db-search" id="ideaSearch" placeholder="Search ideas..." aria-label="Search ideas"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
 <button class="db-round" data-bell title="Today" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
 <button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header>
 <div class="tk-bar"><p>AI suggestions, not market research. Saved on this device.</p>
-<div class="bi-actions"><button class="tk-add">✨ Generate New Idea</button>
+<div class="bi-actions"><button class="tk-add"><vx-i class="ico-sparkles" aria-hidden="true"></vx-i> Generate New Idea</button>
 <button class="db-pill" id="ideaSaveAll">Save All</button></div></div>
-<div class="db-bar"><div id="ideaCats" role="group" aria-label="Idea categories"><button class="db-pill on" data-cat="all">All Ideas</button><button class="db-pill" data-cat="food">🍴 Food &amp; Drink</button><button class="db-pill" data-cat="tech">&lt;/&gt; Tech &amp; Digital</button><button class="db-pill" data-cat="fashion">👕 Fashion &amp; Beauty</button><button class="db-pill" data-cat="farming">🌱 Farming &amp; Agro</button><button class="db-pill" data-cat="services">🧰 Services</button><button class="db-pill" data-cat="retail">🛍 Retail &amp; E-commerce</button></div>
+<div class="db-bar"><div id="ideaCats" role="group" aria-label="Idea categories"><button class="db-pill on" data-cat="all">All Ideas</button><button class="db-pill" data-cat="food"><vx-i class="ico-utensils" aria-hidden="true"></vx-i> Food &amp; Drink</button><button class="db-pill" data-cat="tech">&lt;/&gt; Tech &amp; Digital</button><button class="db-pill" data-cat="fashion"><vx-i class="ico-shirt" aria-hidden="true"></vx-i> Fashion &amp; Beauty</button><button class="db-pill" data-cat="farming"><vx-i class="ico-sprout" aria-hidden="true"></vx-i> Farming &amp; Agro</button><button class="db-pill" data-cat="services"><vx-i class="ico-briefcase" aria-hidden="true"></vx-i> Services</button><button class="db-pill" data-cat="retail"><vx-i class="ico-bag" aria-hidden="true"></vx-i> Retail &amp; E-commerce</button></div>
 <div><select id="ideaLevel" aria-label="Market potential"><option value="80">Market Potential: High</option><option value="90">Market Potential: Very High</option></select>
-<button class="db-pill" id="ideaMore" title="Bookmarked only" aria-label="Show bookmarked only">⚙</button></div></div>
+<button class="db-pill" id="ideaMore" title="Bookmarked only" aria-label="Show bookmarked only"><vx-i class="ico-sliders" aria-hidden="true"></vx-i></button></div></div>
 <div class="rm-layout">
 <div id="ideaGrid" aria-live="polite"></div>
 <aside class="db-right">
-<div class="db-card"><div class="db-head"><h2>🔖 Your Saved Ideas</h2><button id="ideaViewAll">View All ›</button></div>
+<div class="db-card"><div class="db-head"><h2><vx-i class="ico-bookmark" aria-hidden="true"></vx-i> Your Saved Ideas</h2><button id="ideaViewAll">View All ›</button></div>
 <p class="bi-sub">Ideas you bookmarked for later.</p><ul class="db-rem" id="ideaSaved"></ul></div>
-<div class="db-card"><div class="db-head"><h2>✨ VOXA Suggestions</h2></div>
+<div class="db-card"><div class="db-head"><h2><vx-i class="ico-sparkles" aria-hidden="true"></vx-i> VOXA Suggestions</h2></div>
 <p class="bi-sub">Ask VOXA for an idea in one of these areas.</p><ul class="bi-trend"><li><i>1</i><span>Home services<small>Services</small></span><button type="button" class="db-pill" data-suggest="home services">Ask ›</button></li><li><i>2</i><span>Fashion<small>Fashion &amp; Beauty</small></span><button type="button" class="db-pill" data-suggest="fashion">Ask ›</button></li><li><i>3</i><span>Solar and repairs<small>Tech</small></span><button type="button" class="db-pill" data-suggest="solar and repair services">Ask ›</button></li></ul></div>
-<div class="db-card bi-coach"><h2>✨ VOXA AI Coach</h2><p><b>Want a business plan for any idea?</b></p><p>Let VOXA turn this idea into steps, costs and a pitch.</p>
-<button id="ideaPlan">Create My Plan →</button></div>
+<div class="db-card bi-coach"><h2><vx-i class="ico-sparkles" aria-hidden="true"></vx-i> VOXA AI Coach</h2><p><b>Want a business plan for any idea?</b></p><p>Let VOXA turn this idea into steps, costs and a pitch.</p>
+<button id="ideaPlan">Create My Plan <vx-i class="ico-arrow-right" aria-hidden="true"></vx-i></button></div>
 </aside></div>
-</section><section class="dashboard-view" data-view="call"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
-<div><h1>Call VOXA</h1><p>Talk to VOXA by voice — powered by Twilio. <span class="db-chip">◎ Powered by Twilio</span></p></div>
+</section><section class="dashboard-view" data-view="call"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar"><vx-i class="ico-menu" aria-hidden="true"></vx-i></button>
+<div><h1>Call VOXA</h1><p>Talk to VOXA by voice, powered by Twilio. <span class="db-chip"><vx-i class="ico-target" aria-hidden="true"></vx-i> Powered by Twilio</span></p></div>
 <div class="db-tools"><input type="search" class="db-search" placeholder="Search anything..." data-filter aria-label="Search anything"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
 <button class="db-round" data-bell title="Today" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
 <button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header>
@@ -335,44 +347,44 @@
 <circle class="vx-ring" cx="300" cy="150" r="144" fill="none" stroke="#6C24CC" stroke-width="4" stroke-dasharray="150 900" stroke-linecap="round"/>
 <g class="db-wave"><rect class="vx-bar" x="42.0" y="146.1" width="3.4" height="7.9" rx="1.7"/><rect class="vx-bar" x="50.5" y="144.8" width="3.4" height="10.3" rx="1.7"/><rect class="vx-bar" x="59.0" y="145.3" width="3.4" height="9.5" rx="1.7"/><rect class="vx-bar" x="67.5" y="143.9" width="3.4" height="12.2" rx="1.7"/><rect class="vx-bar" x="76.0" y="144.0" width="3.4" height="11.9" rx="1.7"/><rect class="vx-bar" x="84.5" y="142.8" width="3.4" height="14.4" rx="1.7"/><rect class="vx-bar" x="93.0" y="142.2" width="3.4" height="15.5" rx="1.7"/><rect class="vx-bar" x="101.5" y="141.6" width="3.4" height="16.8" rx="1.7"/><rect class="vx-bar" x="110.0" y="139.8" width="3.4" height="20.4" rx="1.7"/><rect class="vx-bar" x="118.5" y="140.6" width="3.4" height="18.9" rx="1.7"/><rect class="vx-bar" x="127.0" y="136.8" width="3.4" height="26.4" rx="1.7"/><rect class="vx-bar" x="135.5" y="139.8" width="3.4" height="20.4" rx="1.7"/><rect class="vx-bar" x="144.0" y="133.4" width="3.4" height="33.2" rx="1.7"/><rect class="vx-bar" x="152.5" y="138.0" width="3.4" height="24.0" rx="1.7"/><rect class="vx-bar" x="161.0" y="129.9" width="3.4" height="40.2" rx="1.7"/><rect class="vx-bar" x="169.5" y="133.4" width="3.4" height="33.1" rx="1.7"/><rect class="vx-bar" x="178.0" y="126.8" width="3.4" height="46.4" rx="1.7"/><rect class="vx-bar" x="186.5" y="128.0" width="3.4" height="44.1" rx="1.7"/><rect class="vx-bar" x="195.0" y="124.5" width="3.4" height="51.0" rx="1.7"/><rect class="vx-bar" x="203.5" y="122.0" width="3.4" height="56.0" rx="1.7"/><rect class="vx-bar" x="212.0" y="123.5" width="3.4" height="53.1" rx="1.7"/><rect class="vx-bar" x="220.5" y="116.1" width="3.4" height="67.8" rx="1.7"/><rect class="vx-bar" x="229.0" y="124.0" width="3.4" height="52.0" rx="1.7"/><rect class="vx-bar" x="237.5" y="111.1" width="3.4" height="77.8" rx="1.7"/><rect class="vx-bar" x="246.0" y="126.0" width="3.4" height="47.9" rx="1.7"/><rect class="vx-bar" x="254.5" y="107.7" width="3.4" height="84.5" rx="1.7"/><rect class="vx-bar" x="263.0" y="121.2" width="3.4" height="57.6" rx="1.7"/><rect class="vx-bar" x="271.5" y="106.5" width="3.4" height="87.0" rx="1.7"/><rect class="vx-bar" x="280.0" y="115.3" width="3.4" height="69.4" rx="1.7"/><rect class="vx-bar" x="288.5" y="107.7" width="3.4" height="84.6" rx="1.7"/><rect class="vx-bar" x="297.0" y="110.6" width="3.4" height="78.8" rx="1.7"/><rect class="vx-bar" x="305.5" y="111.1" width="3.4" height="77.7" rx="1.7"/><rect class="vx-bar" x="314.0" y="107.8" width="3.4" height="84.4" rx="1.7"/><rect class="vx-bar" x="322.5" y="116.3" width="3.4" height="67.4" rx="1.7"/><rect class="vx-bar" x="331.0" y="107.3" width="3.4" height="85.3" rx="1.7"/><rect class="vx-bar" x="339.5" y="122.5" width="3.4" height="55.0" rx="1.7"/><rect class="vx-bar" x="348.0" y="109.2" width="3.4" height="81.6" rx="1.7"/><rect class="vx-bar" x="356.5" y="126.5" width="3.4" height="46.9" rx="1.7"/><rect class="vx-bar" x="365.0" y="113.1" width="3.4" height="73.9" rx="1.7"/><rect class="vx-bar" x="373.5" y="124.9" width="3.4" height="50.1" rx="1.7"/><rect class="vx-bar" x="382.0" y="118.3" width="3.4" height="63.4" rx="1.7"/><rect class="vx-bar" x="390.5" y="124.9" width="3.4" height="50.3" rx="1.7"/><rect class="vx-bar" x="399.0" y="124.2" width="3.4" height="51.7" rx="1.7"/><rect class="vx-bar" x="407.5" y="126.2" width="3.4" height="47.6" rx="1.7"/><rect class="vx-bar" x="416.0" y="129.9" width="3.4" height="40.1" rx="1.7"/><rect class="vx-bar" x="424.5" y="128.6" width="3.4" height="42.7" rx="1.7"/><rect class="vx-bar" x="433.0" y="135.1" width="3.4" height="29.9" rx="1.7"/><rect class="vx-bar" x="441.5" y="131.8" width="3.4" height="36.5" rx="1.7"/><rect class="vx-bar" x="450.0" y="139.2" width="3.4" height="21.6" rx="1.7"/><rect class="vx-bar" x="458.5" y="135.1" width="3.4" height="29.8" rx="1.7"/><rect class="vx-bar" x="467.0" y="140.6" width="3.4" height="18.8" rx="1.7"/><rect class="vx-bar" x="475.5" y="138.2" width="3.4" height="23.5" rx="1.7"/><rect class="vx-bar" x="484.0" y="141.4" width="3.4" height="17.2" rx="1.7"/><rect class="vx-bar" x="492.5" y="140.9" width="3.4" height="18.2" rx="1.7"/><rect class="vx-bar" x="501.0" y="142.4" width="3.4" height="15.2" rx="1.7"/><rect class="vx-bar" x="509.5" y="143.0" width="3.4" height="13.9" rx="1.7"/><rect class="vx-bar" x="518.0" y="143.4" width="3.4" height="13.1" rx="1.7"/><rect class="vx-bar" x="526.5" y="144.6" width="3.4" height="10.9" rx="1.7"/><rect class="vx-bar" x="535.0" y="144.4" width="3.4" height="11.1" rx="1.7"/><rect class="vx-bar" x="543.5" y="145.6" width="3.4" height="8.8" rx="1.7"/><rect class="vx-bar" x="552.0" y="145.3" width="3.4" height="9.5" rx="1.7"/></g></svg></div>
 <p class="db-status"><span class="db-dot"></span><span id="callStatus">Phone calls coming soon</span></p>
-<div class="cl-number"><span>📱</span><span><b id="callNumber">Number coming soon</b><small>Call this number from any phone</small></span>
-<button id="callCopy" disabled aria-label="Copy the number" title="Copy the number">⧉</button></div>
-<a class="cl-call" id="callStart" role="button" aria-disabled="true">📞 Call VOXA</a>
+<div class="cl-number"><span><vx-i class="ico-smartphone" aria-hidden="true"></vx-i></span><span><b id="callNumber">Number coming soon</b><small>Call this number from any phone</small></span>
+<button id="callCopy" disabled aria-label="Copy the number" title="Copy the number"><vx-i class="ico-copy" aria-hidden="true"></vx-i></button></div>
+<a class="cl-call" id="callStart" role="button" aria-disabled="true"><vx-i class="ico-phone" aria-hidden="true"></vx-i> Call VOXA</a>
 <div class="cl-controls">
-<span><button class="db-round" disabled aria-label="Mute" title="Use your phone's mute button">🔇</button>Mute</span>
-<span><button class="db-round" disabled aria-label="Speaker" title="Use your phone's speaker button">🔊</button>Speaker</span>
-<span><button class="db-round cl-end" disabled aria-label="End call" title="End the call on your phone">📵</button>End</span>
-<span class="cl-time"><b>🕒 00:00</b>Call duration</span></div>
+<span><button class="db-round" disabled aria-label="Mute" title="Use your phone's mute button"><vx-i class="ico-volume-off" aria-hidden="true"></vx-i></button>Mute</span>
+<span><button class="db-round" disabled aria-label="Speaker" title="Use your phone's speaker button"><vx-i class="ico-volume" aria-hidden="true"></vx-i></button>Speaker</span>
+<span><button class="db-round cl-end" disabled aria-label="End call" title="End the call on your phone"><vx-i class="ico-phone-off" aria-hidden="true"></vx-i></button>End</span>
+<span class="cl-time"><b><vx-i class="ico-clock" aria-hidden="true"></vx-i> 00:00</b>Call duration</span></div>
 <p class="rm-demo">The call runs on your phone, so use its mute, speaker and end buttons.</p></div>
 <div class="db-card db-transcript">
-<div class="db-head"><h2><span class="db-rec"></span> Live Transcript <b class="db-chip">Demo</b></h2><small>ıılı Voice call only</small></div>
+<div class="db-head"><h2><span class="db-rec"></span> Live Transcript <b class="db-chip">Demo</b></h2><small><vx-i class="ico-wave" aria-hidden="true"></vx-i> Voice call only</small></div>
 <div class="db-chat"><div class="you"><small>You • 10:24 PM</small><p>Hey VOXA, I need help planning my day tomorrow.</p></div>
 <div class="voxa"><small>VOXA • 10:24 PM</small><p>Hi Alex, I'm ready to help. You have 4 tasks tomorrow and a team meeting at 3 PM. Would you like me to walk through them?</p></div>
-<div class="you"><small>You • 10:25 PM</small><p>Yes, please — and remind me about my 3 PM meeting.</p></div></div>
-<div class="db-head cl-foot"><small>🎙 Voice agent — no typing needed</small><small>ıılı Live view coming soon</small></div></div>
+<div class="you"><small>You • 10:25 PM</small><p>Yes, please, and remind me about my 3 PM meeting.</p></div></div>
+<div class="db-head cl-foot"><small><vx-i class="ico-mic" aria-hidden="true"></vx-i> Voice agent. No typing needed</small><small><vx-i class="ico-wave" aria-hidden="true"></vx-i> Live view coming soon</small></div></div>
 </div>
 <aside class="db-right">
 <div class="db-card"><div class="db-head"><h2>How it works</h2><button id="callLearn">Learn more ›</button></div><ul class="bi-trend"><li><i>1</i><span>Call the VOXA number<small id="callDial">Dial the number shown (coming soon)</small></span></li><li><i>2</i><span>Talk naturally<small>Ask, schedule or get help by voice</small></span></li><li><i>3</i><span>VOXA handles it<small>Powered by Twilio Voice AI</small></span></li><li><i>4</i><span>Get it done<small>Tasks, reminders &amp; answers instantly</small></span></li></ul></div>
 <div class="db-card"><div class="db-head"><h2>Recent Calls <b class="db-chip hidden" id="callDemo">Demo</b></h2><button id="callAll">View All ›</button></div><ul class="db-rem" id="callList"></ul></div>
 </aside></div>
-</section><section class="dashboard-view" data-view="billing"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+</section><section class="dashboard-view" data-view="billing"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar"><vx-i class="ico-menu" aria-hidden="true"></vx-i></button>
 <div><h1>Billing & Pricing</h1><p>Manage your plan, payment method and billing history.</p></div>
 <div class="db-tools"><input type="search" class="db-search" placeholder="Search anything..." data-filter aria-label="Search anything"><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
 <button class="db-round" data-bell title="Today" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
 <button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header>
 <div class="bl-top">
-<div class="db-card bl-current"><i class="st-icon">ıılı</i><div><small>Current Plan</small><p class="bl-name">Free <b class="db-chip">Free Plan</b></p><small>30 browser voice min / month · 5 phone min trial total</small></div>
+<div class="db-card bl-current"><i class="st-icon"><vx-i class="ico-wave" aria-hidden="true"></vx-i></i><div><small>Current Plan</small><p class="bl-name">Free <b class="db-chip">Free Plan</b></p><small>30 browser voice min / month · 5 phone min trial total</small></div>
 <div class="bl-usage"><small>Voice Minutes Used</small><p><strong id="blUsed">0</strong> / 30 mins</p><progress id="blBar" value="0" max="30" aria-label="Voice minutes used"></progress><small id="blLeft"></small></div></div>
 <div class="db-card bl-month"><h2>Usage This Month</h2><button class="db-pill" id="blManage">Manage Plan</button></div></div>
-<div class="bl-plans" id="blPlans"><article class="db-card bl-plan "><h2>Free</h2><p class="bl-price">₦0 <small>/ month</small></p><p class="bl-tag">For trying VOXA</p><ul><li>30 browser voice minutes / month</li><li>5 phone minutes trial total</li><li>Every available language</li><li>Community support</li><li>Basic voice &amp; tasks</li></ul><button disabled>✓ Current Plan</button></article><article class="db-card bl-plan popular"><span class="bl-badge">Most Popular</span><h2>Pro</h2><p class="bl-price">₦7,500 <small>/ month</small></p><p class="bl-tag">For everyday productivity</p><ul><li>300 browser voice minutes / month</li><li>30 phone minutes / month</li><li>Every available language</li><li>Advanced voice &amp; priority support</li><li>Smart reminders &amp; tasks</li></ul><button class="bl-main" data-pay="Pro plan">Choose Plan</button></article><article class="db-card bl-plan "><h2>Business</h2><p class="bl-price">₦15,000 <small>/ month</small></p><p class="bl-tag">For teams &amp; scale</p><ul><li>800 browser voice minutes / month</li><li>75 phone minutes / month</li><li>Every available language</li><li>Team workspace &amp; API access</li><li>Dedicated support</li></ul><button data-pay="Business plan">Choose Plan</button></article></div>
+<div class="bl-plans" id="blPlans"><article class="db-card bl-plan "><h2>Free</h2><p class="bl-price">₦0 <small>/ month</small></p><p class="bl-tag">For trying VOXA</p><ul><li>30 browser voice minutes / month</li><li>5 phone minutes trial total</li><li>Every available language</li><li>Community support</li><li>Basic voice &amp; tasks</li></ul><button disabled><vx-i class="ico-check" aria-hidden="true"></vx-i> Current Plan</button></article><article class="db-card bl-plan popular"><span class="bl-badge">Most Popular</span><h2>Pro</h2><p class="bl-price">₦7,500 <small>/ month</small></p><p class="bl-tag">For everyday productivity</p><ul><li>300 browser voice minutes / month</li><li>30 phone minutes / month</li><li>Every available language</li><li>Advanced voice &amp; priority support</li><li>Smart reminders &amp; tasks</li></ul><button class="bl-main" data-pay="Pro plan">Choose Plan</button></article><article class="db-card bl-plan "><h2>Business</h2><p class="bl-price">₦15,000 <small>/ month</small></p><p class="bl-tag">For teams &amp; scale</p><ul><li>800 browser voice minutes / month</li><li>75 phone minutes / month</li><li>Every available language</li><li>Team workspace &amp; API access</li><li>Dedicated support</li></ul><button data-pay="Business plan">Choose Plan</button></article></div>
 <p class="st-note">Extra phone minutes: ₦250/min. Inbound calls only; outbound calls are not included. Payments are not live yet.</p>
 <div class="bl-bottom">
 <div class="db-card"><div class="db-head"><h2>Payment Method <b class="db-chip">Demo</b></h2><button data-pay="Payment method">Update ›</button></div>
-<ul class="st-list"><li class=""><i>💳</i><span>Visa •••• 4242<small>Expires 08 / 27</small></span><b class="db-chip">Default</b></li></ul>
+<ul class="st-list"><li class=""><i><vx-i class="ico-card" aria-hidden="true"></vx-i></i><span>Visa •••• 4242<small>Expires 08 / 27</small></span><b class="db-chip">Default</b></li></ul>
 <button class="bl-add" data-pay="Payment method">+ Add New Payment Method</button></div>
 <div class="db-card"><div class="db-head"><h2>Billing History <b class="db-chip">Demo</b></h2><button data-pay="Billing history">View All ›</button></div>
-<div class="bl-scroll"><table><thead><tr><th>Invoice</th><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th><th><span class="st-hide">Download</span></th></tr></thead><tbody><tr><td>📄 #VX-1024</td><td>Oct 1, 2025</td><td>Free</td><td>₦0.00</td><td><em>• Paid</em></td><td><button class="db-pill" data-pay="Sample invoice">⤓ Download</button></td></tr><tr><td>📄 #VX-0987</td><td>Sep 1, 2025</td><td>Free</td><td>₦0.00</td><td><em>• Paid</em></td><td><button class="db-pill" data-pay="Sample invoice">⤓ Download</button></td></tr><tr><td>📄 #VX-0951</td><td>Aug 1, 2025</td><td>Free</td><td>₦0.00</td><td><em>• Paid</em></td><td><button class="db-pill" data-pay="Sample invoice">⤓ Download</button></td></tr></tbody></table></div></div></div>
-</section><section class="dashboard-view" data-view="settings"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar">☰</button>
+<div class="bl-scroll"><table><thead><tr><th>Invoice</th><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th><th><span class="st-hide">Download</span></th></tr></thead><tbody><tr><td><vx-i class="ico-file" aria-hidden="true"></vx-i> #VX-1024</td><td>Oct 1, 2025</td><td>Free</td><td>₦0.00</td><td><em>• Paid</em></td><td><button class="db-pill" data-pay="Sample invoice"><vx-i class="ico-download" aria-hidden="true"></vx-i> Download</button></td></tr><tr><td><vx-i class="ico-file" aria-hidden="true"></vx-i> #VX-0987</td><td>Sep 1, 2025</td><td>Free</td><td>₦0.00</td><td><em>• Paid</em></td><td><button class="db-pill" data-pay="Sample invoice"><vx-i class="ico-download" aria-hidden="true"></vx-i> Download</button></td></tr><tr><td><vx-i class="ico-file" aria-hidden="true"></vx-i> #VX-0951</td><td>Aug 1, 2025</td><td>Free</td><td>₦0.00</td><td><em>• Paid</em></td><td><button class="db-pill" data-pay="Sample invoice"><vx-i class="ico-download" aria-hidden="true"></vx-i> Download</button></td></tr></tbody></table></div></div></div>
+</section><section class="dashboard-view" data-view="settings"><header class="db-top"><button class="db-burger" data-menu aria-label="Open sidebar"><vx-i class="ico-menu" aria-hidden="true"></vx-i></button>
 <div><h1>Settings</h1><p>Manage your profile, voice preferences and account settings.</p></div>
 <div class="db-tools"><input type="search" class="db-search" id="stSearch" placeholder="Search settings..." aria-label="Search settings..."><button type="button" class="vx-theme" data-theme-toggle aria-label="Switch light or dark mode"></button>
 <button class="db-round" data-bell title="Today" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
@@ -381,31 +393,31 @@
 <div class="st-col">
 <div class="db-card st-profile" data-find>
 <span class="profile-avatar st-photo">V</span>
-<button class="st-camera" id="stCamera" title="Change photo" aria-label="Change photo">📷</button><input type="file" id="stFile" accept="image/*" hidden>
-<h2><span id="stName">VOXA User</span> <span id="stVerified" class="hidden" title="Signed in with Google">✔</span></h2>
+<button class="st-camera" id="stCamera" title="Change photo" aria-label="Change photo"><vx-i class="ico-camera" aria-hidden="true"></vx-i></button><input type="file" id="stFile" accept="image/*" hidden>
+<h2><span id="stName">VOXA User</span> <span id="stVerified" class="hidden" title="Signed in with Google"><vx-i class="ico-check-circle" aria-hidden="true"></vx-i></span></h2>
 <p id="stEmail">No email added</p>
-<div class="st-chips"><span>✉ <span id="stEmailChip">No email</span></span><span>📞 <span id="stPhoneChip">No phone number</span></span></div>
-<button class="st-wide" id="stEdit">✎ Edit Profile</button>
-<div class="st-meta"><span>📅 Joined<b id="stJoined">Today</b></span><span>👑 Plan<b>Free</b></span><button data-goto="billing">Upgrade</button></div></div>
-<div class="db-card" data-find><div class="db-head"><i class="st-icon">🔗</i><div class="st-title"><h2>Connected Accounts</h2><p>Link your accounts for easier sign-in.</p></div></div>
-<ul class="st-list"><li class=""><i>G</i><span>Google<small><span id="stGoogleDetail">Not connected</span></small></span><em id="stGoogle">Not connected</em></li><li class=""><i>💬</i><span>WhatsApp<small>Not linked</small></span><b class="db-chip">Coming soon</b></li><li class=""><i>📞</i><span>Phone Number<small id="stPhoneDetail">Not added</small></span><button class="db-pill" id="stPhone">Change</button></li></ul></div>
-<div class="db-card" data-find><div class="db-head"><i class="st-icon">🛡</i><div class="st-title"><h2>Privacy</h2><p>Control your data and account.</p></div></div>
+<div class="st-chips"><span><vx-i class="ico-mail" aria-hidden="true"></vx-i> <span id="stEmailChip">No email</span></span><span><vx-i class="ico-phone" aria-hidden="true"></vx-i> <span id="stPhoneChip">No phone number</span></span></div>
+<button class="st-wide" id="stEdit"><vx-i class="ico-edit" aria-hidden="true"></vx-i> Edit Profile</button>
+<div class="st-meta"><span><vx-i class="ico-calendar" aria-hidden="true"></vx-i> Joined<b id="stJoined">Today</b></span><span><vx-i class="ico-crown" aria-hidden="true"></vx-i> Plan<b>Free</b></span><button data-goto="billing">Upgrade</button></div></div>
+<div class="db-card" data-find><div class="db-head"><i class="st-icon"><vx-i class="ico-link" aria-hidden="true"></vx-i></i><div class="st-title"><h2>Connected Accounts</h2><p>Link your accounts for easier sign-in.</p></div></div>
+<ul class="st-list"><li class=""><i>G</i><span>Google<small><span id="stGoogleDetail">Not connected</span></small></span><em id="stGoogle">Not connected</em></li><li class=""><i><vx-i class="ico-message" aria-hidden="true"></vx-i></i><span>WhatsApp<small>Not linked</small></span><b class="db-chip">Coming soon</b></li><li class=""><i><vx-i class="ico-phone" aria-hidden="true"></vx-i></i><span>Phone Number<small id="stPhoneDetail">Not added</small></span><button class="db-pill" id="stPhone">Change</button></li></ul></div>
+<div class="db-card" data-find><div class="db-head"><i class="st-icon"><vx-i class="ico-shield" aria-hidden="true"></vx-i></i><div class="st-title"><h2>Privacy</h2><p>Control your data and account.</p></div></div>
 <p class="st-note">VOXA saves your voice transcripts. Audio is not saved.</p>
-<ul class="st-list st-danger"><li class=""><i>🗑</i><span>Clear History<small>Delete all voice transcripts and activity.</small></span><button class="db-pill" id="stClear">Clear</button></li><li class=""><i>⎋</i><span>Sign Out<small>Sign out on this device.</small></span><button class="db-pill" id="stSignOut">Sign Out</button></li><li class=""><i>⚠</i><span>Delete Account<small>Delete your account and saved data, then sign out.</small></span><button class="db-pill" id="stForget">Delete</button></li></ul></div>
+<ul class="st-list st-danger"><li class=""><i><vx-i class="ico-trash" aria-hidden="true"></vx-i></i><span>Clear History<small>Delete all voice transcripts and activity.</small></span><button class="db-pill" id="stClear">Clear</button></li><li class=""><i><vx-i class="ico-log-out" aria-hidden="true"></vx-i></i><span>Sign Out<small>Sign out on this device.</small></span><button class="db-pill" id="stSignOut">Sign Out</button></li><li class=""><i><vx-i class="ico-alert" aria-hidden="true"></vx-i></i><span>Delete Account<small>Delete your account and saved data, then sign out.</small></span><button class="db-pill" id="stForget">Delete</button></li></ul></div>
 </div>
 <div class="st-col">
-<div class="db-card" data-find><div class="db-head"><i class="st-icon">ıılı</i><div class="st-title"><h2>Voice Settings</h2><p>Customize how VOXA sounds to you.</p></div><button class="db-pill" id="stDefault">✦ Default Voice</button></div>
+<div class="db-card" data-find><div class="db-head"><i class="st-icon"><vx-i class="ico-wave" aria-hidden="true"></vx-i></i><div class="st-title"><h2>Voice Settings</h2><p>Customize how VOXA sounds to you.</p></div><button class="db-pill" id="stDefault"><vx-i class="ico-sparkle" aria-hidden="true"></vx-i> Default Voice</button></div>
 <div class="db-head"><label for="stSpeed"><b>Voice Speed</b></label><output id="stSpeedValue" for="stSpeed">1.0x</output></div>
 <input type="range" id="stSpeed" min="0.5" max="2" step="0.1" value="1">
-<div class="st-marks"><span>🐢 0.5x</span><span>1.0x</span><span>1.5x</span><span>2.0x 🐇</span></div>
+<div class="st-marks"><span><vx-i class="ico-turtle" aria-hidden="true"></vx-i> 0.5x</span><span>1.0x</span><span>1.5x</span><span>2.0x <vx-i class="ico-rabbit" aria-hidden="true"></vx-i></span></div>
 <p class="st-label"><b>Voice Type</b> <small>for English and Pidgin</small></p><div class="st-voices"><button type="button" class="st-voice on" data-pitch="1.12"><i>A</i><span><b>Amara</b><small>Female • General</small><span class="db-mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></button><button type="button" class="st-voice" data-pitch="0.85"><i>E</i><span><b>Emeka</b><small>Male • General</small><span class="db-mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></button><button type="button" class="st-voice" data-pitch="1.3"><i>Z</i><span><b>Zainab</b><small>Female • Nigerian</small><span class="db-mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></button><button type="button" class="st-voice" data-pitch="0.7"><i>T</i><span><b>Tunde</b><small>Male • Nigerian</small><span class="db-mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></button></div>
-<div class="st-preview"><button class="db-round" id="stPlay" aria-label="Preview voice" title="Preview voice">▶</button><span>Preview voice</span><span class="db-mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><button class="db-pill" id="stTest">▷ Test Voice</button></div></div>
-<div class="db-card" data-find><div class="db-head"><i class="st-icon">🌐</i><div class="st-title"><h2>Language Settings</h2><p>Choose languages VOXA can speak and understand.</p></div></div>
+<div class="st-preview"><button class="db-round" id="stPlay" aria-label="Preview voice" title="Preview voice"><vx-i class="ico-play" aria-hidden="true"></vx-i></button><span>Preview voice</span><span class="db-mini-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><button class="db-pill" id="stTest"><vx-i class="ico-play" aria-hidden="true"></vx-i> Test Voice</button></div></div>
+<div class="db-card" data-find><div class="db-head"><i class="st-icon"><vx-i class="ico-globe" aria-hidden="true"></vx-i></i><div class="st-title"><h2>Language Settings</h2><p>Choose languages VOXA can speak and understand.</p></div></div>
 <div data-lang-picker></div><div class="vx-notice hidden" data-lang-notice role="alert"></div>
 <p class="st-note">Choose your speaking language above. The switches set which languages the picker features; every language is included in all plans.</p>
 <ul class="st-list"><li class=""><i>EN</i><span>English<small>Primary • en-NG</small></span><input type="checkbox" class="rm-switch" data-lang="en-NG" checked aria-label="Feature English"></li><li class=""><i>NG</i><span>Pidgin<small>Nigerian Pidgin • pcm</small></span><input type="checkbox" class="rm-switch" data-lang="pcm-NG" checked aria-label="Feature Pidgin"></li><li class=""><i>Yo</i><span>Yoruba<small>Yorùbá • yo-NG</small></span><input type="checkbox" class="rm-switch" data-lang="yo-NG" checked aria-label="Feature Yoruba"></li></ul></div>
-<div class="db-card" data-find><div class="db-head"><i class="st-icon">🔔</i><div class="st-title"><h2>Notifications</h2><p>Stay updated with what matters to you.</p></div></div>
-<ul class="st-list"><li class=""><i>🔔</i><span>Reminders<small>Get notified about your saved sessions and tasks.</small></span><input type="checkbox" class="rm-switch" data-notify="reminders" checked aria-label="Reminder notifications"></li><li class=""><i>🛍</i><span>Order updates<small>Receive updates on your plan, usage and payments.</small></span><input type="checkbox" class="rm-switch" data-notify="orders" checked aria-label="Order updates"></li></ul></div>
+<div class="db-card" data-find><div class="db-head"><i class="st-icon"><vx-i class="ico-bell" aria-hidden="true"></vx-i></i><div class="st-title"><h2>Notifications</h2><p>Stay updated with what matters to you.</p></div></div>
+<ul class="st-list"><li class=""><i><vx-i class="ico-bell" aria-hidden="true"></vx-i></i><span>Reminders<small>Get notified about your saved sessions and tasks.</small></span><input type="checkbox" class="rm-switch" data-notify="reminders" checked aria-label="Reminder notifications"></li><li class=""><i><vx-i class="ico-bag" aria-hidden="true"></vx-i></i><span>Order updates<small>Receive updates on your plan, usage and payments.</small></span><input type="checkbox" class="rm-switch" data-notify="orders" checked aria-label="Order updates"></li></ul></div>
 </div></div>
 </section></main>
 </div>
@@ -421,7 +433,8 @@
          JAVASCRIPT
     ========================================= -->
 
-    <script src="config.js"></script>
+    <script src="icons.js"></script>
+<script src="config.js"></script>
     <script src="voice-ui.js"></script>
     <script src="script.js"></script>
     <script src="account.js"></script>

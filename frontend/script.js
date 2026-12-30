@@ -1,5 +1,5 @@
 /* =========================================================
-   VOXA — COMPLETE FRONTEND APPLICATION
+   VOXA: COMPLETE FRONTEND APPLICATION
    The voice that works for you.
 
    Authentication: DEMO ONLY
@@ -2093,7 +2093,7 @@ function setVoxaState(state) {
 
         ready: [
             "Start Talking",
-            "Start a conversation →"
+            "Start a conversation"
         ],
 
         listening: [
@@ -2740,10 +2740,10 @@ function speakNextChunk(generation) {
         .replace(/`+/g, "")
         .replace(/(\*{1,3}|_{1,3}|~{2})/g, "")
         .replace(/^\s{0,3}#{1,6}\s*/gm, "")
-        .replace(/^\s*[-–—]{3,}\s*$/gm, "")
+        .replace(/^\s*\p{Pd}{3,}\s*$/gmu, "")
         .replace(/^\s*[-*+]\s+/gm, "")
         .replace(/^\s*\d+[.)]\s+/gm, "")
-        .replace(/\s*[-–—]{3,}\s*/g, " ")
+        .replace(/\s*\p{Pd}{3,}\s*/gu, " ")
         .replace(/[ \t]{2,}/g, " ")
         .replace(/\n{2,}/g, ". ")
         .trim();

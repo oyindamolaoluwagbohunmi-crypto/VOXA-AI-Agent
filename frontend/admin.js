@@ -100,11 +100,11 @@
     const day = iso => String(iso || "").slice(0, 10);
     const today = () => day(data.now);
     const daysAgo = iso => Math.floor((new Date(data.now) - new Date(iso)) / 86400000);
-    const date = iso => iso ? new Date(iso).toLocaleDateString("en-GB", { month: "short", day: "2-digit", year: "numeric" }) : "—";
-    const when = iso => iso ? new Date(iso).toLocaleString("en-GB", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+    const date = iso => iso ? new Date(iso).toLocaleDateString("en-GB", { month: "short", day: "2-digit", year: "numeric" }) : "N/A";
+    const when = iso => iso ? new Date(iso).toLocaleString("en-GB", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "N/A";
 
     function ago(iso) {
-        if (!iso) return "—";
+        if (!iso) return "N/A";
         const s = Math.max(0, (new Date(data.now) - new Date(iso)) / 1000);
         if (s < 60) return "just now";
         if (s < 3600) return `${Math.floor(s / 60)} min ago`;
@@ -188,7 +188,7 @@
         return ["Ready", "ok"];
     }
 
-    const ms = value => value === null ? "—" : `${value}ms`;
+    const ms = value => value === null ? "N/A" : `${value}ms`;
 
     function download(name, text, type) {
         const link = document.createElement("a");
@@ -287,7 +287,7 @@
             </section>
         </div>
         <div class="dash-low">
-            <section class="ad-card"><header><h2>Live Calls <span class="ad-muted">● 0 active</span></h2><a class="ad-link" href="#calls">View All ›</a></header>
+            <section class="ad-card"><header><h2>Live Calls <span class="ad-muted"><vx-i class=ico-dot aria-hidden=true></vx-i> 0 active</span></h2><a class="ad-link" href="#calls">View All ›</a></header>
                 <div class="scroll"><table class="ad-table"><thead><tr><th>Caller</th><th>Language</th><th>Provider</th><th>Duration</th><th>Status</th><th>Action</th></tr></thead></table></div>
                 ${empty(`No live calls. Phone calling is ${soon}`)}
             </section>
@@ -298,8 +298,8 @@
             <section class="ad-card"><header><h2>System Health</h2><span class="tag ${healthy ? "ok" : "warn"}">${healthy ? "All Systems Normal" : "Needs attention"}</span></header>
                 <div class="health"><div class="ring" style="--p:100%"><span>${upText}<br><small class="ad-muted">Uptime</small></span></div>
                 <ul>${meter("API Response", ms(latency), latency ? 100 - latency / 80 : 0)}
-                    ${meter("Voice Engine", success === null ? "—" : `${success}%`, success || 0)}
-                    ${meter("Database", mb === null ? "—" : `${mb.toFixed(1)} MB of 512`, mb === null ? 0 : mb / 5.12)}
+                    ${meter("Voice Engine", success === null ? "N/A" : `${success}%`, success || 0)}
+                    ${meter("Database", mb === null ? "N/A" : `${mb.toFixed(1)} MB of 512`, mb === null ? 0 : mb / 5.12)}
                     ${meter("Storage", `${data.health.disk_used}% used`, data.health.disk_used)}</ul></div>
                 <div class="ad-row" style="margin-top:10px"><button class="ad-btn" data-act="logs">View Logs</button>${off("Restart Service")}</div>
             </section>
@@ -316,14 +316,14 @@
         const connected = data.keys.twilio_sid && data.keys.twilio_token;
 
         return `<div class="calls">
-        <section class="ad-card"><header><h2>● Active Calls <span class="tag">00</span></h2><span class="ad-muted">View All ›</span></header>
+        <section class="ad-card"><header><h2><vx-i class=ico-dot aria-hidden=true></vx-i> Active Calls <span class="tag">00</span></h2><span class="ad-muted">View All ›</span></header>
             ${empty("No active calls.<br>Calls will appear here when phone calling is ready.")}<p class="ad-muted">Load more calls ›</p></section>
         <div class="ad-stack">
             <div class="orb"><div class="ball" aria-hidden="true">${Array.from({ length: 58 }, (_, i) => `<i style="height:${3 + Math.round((1 - Math.abs(i - 28.5) / 29) * (6 + (i * 13) % 34))}px"></i>`).join("")}</div>
                 <h2>0 Active Calls</h2><span class="soon">Phone calling coming soon</span>
-                <div class="chips">${chip("clock", "Avg. Duration", "—")}${chip("languages", "Languages", "0")}${chip("providers", "Providers", "Twilio")}${chip("check", "Success Rate", "—")}</div></div>
+                <div class="chips">${chip("clock", "Avg. Duration", "N/A")}${chip("languages", "Languages", "0")}${chip("providers", "Providers", "Twilio")}${chip("check", "Success Rate", "N/A")}</div></div>
             <div class="round">${round(icon("mic"), "Mute")}${round(icon("pause"), "Hold")}${round(icon("calls"), "End Call", "end")}${round(icon("record"), "Record")}<button disabled><span>00:00</span>Call duration</button></div>
-            <section class="ad-card"><header><h2>● Live Transcript</h2><span class="ad-muted">Voice call only</span></header>
+            <section class="ad-card"><header><h2><vx-i class=ico-dot aria-hidden=true></vx-i> Live Transcript</h2><span class="ad-muted">Voice call only</span></header>
                 ${empty("The transcript of a selected call will show here.")}
                 <div class="ad-between ad-muted"><span>Voice agent: no typing needed</span><span>Listening by voice</span></div></section>
         </div>
@@ -337,7 +337,7 @@
                 <div class="ad-between ad-muted" style="margin-top:8px"><span>Uptime ${upTime()}</span><span>AI latency ${ms(latency)}</span></div>
                 <p class="ad-muted" style="margin-top:8px">Hosted on Render, so ngrok is not used.</p></section>
             <section class="ad-card"><h2>Call Details</h2><dl class="kv" style="margin-top:9px">${["Caller", "Language", "Provider", "Call SID", "Started", "Region", "Agent"]
-                .map(k => `<dt>${k}</dt><dd>—</dd>`).join("")}</dl></section>
+                .map(k => `<dt>${k}</dt><dd>N/A</dd>`).join("")}</dl></section>
         </div></div>`;
     }
 
@@ -362,7 +362,7 @@
         return `<div class="ad-row" style="justify-content:flex-end;margin-bottom:10px">
             <button class="ad-btn" data-act="export-json">Export</button><button class="ad-btn primary" data-act="export-csv">Export CSV</button></div>
         <div class="convs"><div class="ad-stack">
-            <label class="ad-search wide"><span aria-hidden="true">⌕</span><input id="convSearch" type="search" placeholder="Search conversations, users, transcripts or IDs…" value="${esc(view.convQuery)}" aria-label="Search conversations"></label>
+            <label class="ad-search wide"><span aria-hidden="true"><vx-i class=ico-search aria-hidden=true></vx-i></span><input id="convSearch" type="search" placeholder="Search conversations, users, transcripts or IDs…" value="${esc(view.convQuery)}" aria-label="Search conversations"></label>
             <div class="filters"><button class="pill" data-act="clear-filters">${icon("filter")} Filter</button>
                 <select data-change="time" aria-label="Time">${option("all", "All time", view.time)}${option("1", "Last 24 hours", view.time)}${option("7", "Last 7 days", view.time)}${option("30", "Last 30 days", view.time)}</select>
                 <select aria-label="Plan"><option>All Plans</option><option disabled>Pro (coming soon)</option></select>
@@ -372,7 +372,7 @@
                 <span class="ad-muted" style="margin-left:auto;align-self:center">${plural(chats.length, "conversation")}</span></div>
             ${chats.slice(0, 60).map(c => `<div class="ad-card conv ${c === chat ? "on" : ""}" data-act="pick-conv" data-id="${esc(c.session_id)}" role="button" tabindex="0">
                 <span class="play" aria-hidden="true">${icon("play")}</span><span class="body"><b>${esc(title(c))}</b>
-                <span class="ad-muted">${when(c.date)} · <span class="tag">${esc(shortLang(langName(c.language)))}</span> · ${plural(c.transcript.length, "message")} ${c.flagged ? '<span class="tag warn">⚑ Flagged</span>' : ""}</span>
+                <span class="ad-muted">${when(c.date)} · <span class="tag">${esc(shortLang(langName(c.language)))}</span> · ${plural(c.transcript.length, "message")} ${c.flagged ? '<span class="tag warn"><vx-i class=ico-flag aria-hidden=true></vx-i> Flagged</span>' : ""}</span>
                 <span>${esc(nameOf(c))} <span class="ad-muted">· ${esc(userOf(c.owner)?.email || "")}</span></span>
                 <span class="ad-muted">VOXA: ${esc(c.transcript.find(m => m.role !== "user")?.message || "")}</span></span>
                 <span class="end"><button class="ad-icon" data-act="conv-menu" data-id="${esc(c.session_id)}" aria-label="Conversation actions">${icon("more")}</button>${wave(c.session_id)}</span></div>`).join("") || `<div class="ad-card">${empty("No conversations match.")}</div>`}
@@ -389,7 +389,7 @@
         return `<section class="ad-card"><header><div><h2>${esc(title(chat))}</h2>
             <p class="ad-muted"><span class="tag">${esc(langName(chat.language))}</span> · ${when(chat.date)}</p></div>
             <button class="ad-icon" data-act="conv-menu" data-id="${id}" aria-label="Conversation actions">${icon("more")}</button></header>
-            <p class="meta ad-muted"><span>${icon("calendar")} ${date(chat.date)}</span><span>${icon("clock")} Duration —</span><span>${icon("conversations")} ${plural(chat.turn_count, "turn")}</span><span>${icon("wave")} Transcribed</span>
+            <p class="meta ad-muted"><span>${icon("calendar")} ${date(chat.date)}</span><span>${icon("clock")} Duration N/A</span><span>${icon("conversations")} ${plural(chat.turn_count, "turn")}</span><span>${icon("wave")} Transcribed</span>
                 <span>${icon("flag")} ${chat.flagged ? '<span class="tag warn">Flagged</span>' : "Not flagged"}</span></p>
             <div class="detail"><div class="ad-stack">
                 <div class="bubbles">${chat.transcript.map(m => `<div class="turn ${m.role === "user" ? "user" : ""}">${who(m)}<div class="bubble ${m.role === "user" ? "user" : ""}"><small>${m.role === "user" ? esc(nameOf(chat)) : "VOXA"}</small>${esc(m.message)}</div></div>`).join("")}</div>
@@ -402,7 +402,7 @@
             <div class="ad-stack">
                 <div class="side-card" style="align-items:center;text-align:center"><h3>User Profile</h3>${avatar(person, "big")}<b>${esc(nameOf(chat))}</b><span class="ad-muted">${esc(person?.email || "")}</span>
                     <span class="tag">Free Plan</span>${person ? `<dl class="kv" style="width:100%;text-align:left">
-                    <dt>User ID</dt><dd>${userId(person.sub)}</dd><dt>Joined</dt><dd>${date(person.joined)}</dd><dt>Country</dt><dd>—</dd>
+                    <dt>User ID</dt><dd>${userId(person.sub)}</dd><dt>Joined</dt><dd>${date(person.joined)}</dd><dt>Country</dt><dd>N/A</dd>
                     <dt>Total Conversations</dt><dd>${person.chats}</dd><dt>Total Minutes</dt><dd>${person.minutes} / 30 min</dd><dt>Last active</dt><dd>${ago(person.last_seen)}</dd></dl>
                     <div style="width:100%">${bar(person.minutes / .3)}<small class="ad-muted">${Math.max(0, 30 - person.minutes)} min left this month</small></div>` : ""}</div>
                 <div class="side-card"><h3>Manage User</h3>${off(`${icon("crown")} Change Plan`, "block")}
@@ -481,7 +481,7 @@
         <div class="users ${view.userClosed ? "closed" : ""}"><div class="ad-stack">
             <div class="stats">${stat("users", "Total Users", data.users.length, "All accounts")}${stat("clock", "Active Today", active, "Opened VOXA today")}
                 ${stat("crown", "Pro Users", 0, `Plans ${soon}`)}${stat("flag", "Flagged Users", flagged, "Flagged or suspended", null, true)}</div>
-            <section class="ad-card"><header><label class="ad-search"><span aria-hidden="true">⌕</span><input id="userSearch" type="search" placeholder="Search users by name, email or ID…" value="${esc(view.userQuery || "")}" aria-label="Search users"></label>
+            <section class="ad-card"><header><label class="ad-search"><span aria-hidden="true"><vx-i class=ico-search aria-hidden=true></vx-i></span><input id="userSearch" type="search" placeholder="Search users by name, email or ID…" value="${esc(view.userQuery || "")}" aria-label="Search users"></label>
                 <div class="filters"><select aria-label="Plan"><option>All Plans</option></select><select data-change="userStatus" aria-label="Status">${["all", "active", "flagged", "suspended"].map(s =>
                     `<option value="${s}" ${view.userStatus === s ? "selected" : ""}>${s === "all" ? "All Status" : s[0].toUpperCase() + s.slice(1)}</option>`).join("")}</select><button class="ad-icon" data-act="clear-filters" aria-label="Clear filters">${icon("filter")}</button></div></header>
                 <div class="scroll"><table class="ad-table"><thead><tr><th>User</th><th>Plan</th><th>Language</th><th>Calls</th><th>Minutes Used</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
@@ -491,7 +491,7 @@
         ${view.userClosed ? "" : person ? `<section class="ad-card ad-stack"><div class="ad-between"><div><h2>User Details</h2><p class="ad-muted">Selected User</p></div><button class="ad-icon" data-act="close-user" aria-label="Close details">${icon("close")}</button></div>
             <div class="who">${avatar(person, "big")}<span><b>${esc(person.name)}</b><small>${esc(person.email)}<br>ID ${userId(person.sub)}</small><span class="tag">Free Plan</span> ${statusTag(person)}</span></div>
             <div class="side-card"><b>Monthly Usage</b><div class="ad-between"><span>${person.minutes} / 30 min</span><span>${Math.min(100, Math.round(person.minutes / .3))}%</span></div>${bar(person.minutes / .3)}
-                <dl class="kv"><dt>Language</dt><dd>${esc(langName(person.language))}</dd><dt>Calls (30d)</dt><dd>0</dd><dt>Avg. Duration</dt><dd>—</dd><dt>Conversations</dt><dd>${person.chats}</dd><dt>Phone</dt><dd>${esc(person.phone || "Not added")}</dd>
+                <dl class="kv"><dt>Language</dt><dd>${esc(langName(person.language))}</dd><dt>Calls (30d)</dt><dd>0</dd><dt>Avg. Duration</dt><dd>N/A</dd><dt>Conversations</dt><dd>${person.chats}</dd><dt>Phone</dt><dd>${esc(person.phone || "Not added")}</dd>
                 <dt>Signs in with</dt><dd>${person.method === "google" ? "Google" : "Password"}</dd><dt>Joined</dt><dd>${date(person.joined)}</dd><dt>Last active</dt><dd>${ago(person.last_seen)}</dd></dl></div>
             <div><h3>Recent Calls</h3><p class="ad-muted">No phone calls yet. Latest conversations:</p><ul class="list">${recent.map(c =>
                 `<li><span>${esc(title(c))}<br><small class="ad-muted">${when(c.date)}</small></span><button class="ad-link" data-act="open-conv" data-id="${esc(c.session_id)}">View</button></li>`).join("") || "<li>None yet</li>"}</ul></div>
@@ -526,7 +526,7 @@
             <div class="stats">${stat("languages", "Supported Languages", LANGS.length, "In the language menu")}
                 ${stat("check", "Active Languages", LANGS.length - data.settings.disabled_languages.length, `${data.settings.disabled_languages.length} switched off`)}
                 ${stat("calls", "Total Chats by Language", lang.total, "Saved conversations")}
-                ${stat("wave", "Detection Accuracy", "—", "Not measured")}</div>
+                ${stat("wave", "Detection Accuracy", "N/A", "Not measured")}</div>
             <div class="lang-grid">${codes.slice(0, 30).map(code => {
                 const l = LANGS.find(x => x.code === code);
                 const [label, cls] = quality(code);
@@ -544,12 +544,12 @@
             <div><p class="ad-muted" style="margin-bottom:4px">Default Voice (all languages)</p><div class="ad-row" style="flex-wrap:nowrap">
                 <select class="ad-select" style="flex:1;min-width:0" data-change="lang-voice" aria-label="Default voice">${VOICES.map(([name, note, pitch]) =>
                     `<option value="${pitch}" ${pitch === voicePitch ? "selected" : ""}>${name} (${note})</option>`).join("")}</select>
-                <button class="ad-icon" data-act="test-voice" data-id="${chosen.code}" aria-label="Hear it">🔊</button></div></div>
+                <button class="ad-icon" data-act="test-voice" data-id="${chosen.code}" aria-label="Hear it"><vx-i class=ico-volume aria-hidden=true></vx-i></button></div></div>
             <div><div class="ad-between"><span>Speech Recognition Accuracy</span><b>Not measured</b></div>${bar(0)}</div>
             <div><div class="ad-between"><span>Text to Speech Quality</span><span class="tag ${quality(chosen.code)[1]}">${level}</span></div>
                 <div class="segments" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i class="${i < (SEGMENTS[level] || 0) ? "on" : ""}"></i>`).join("")}</div></div>
-            <button class="ad-btn block" data-act="test-voice" data-id="${chosen.code}">▷ Test Voice</button>
-            <button class="ad-btn primary block" data-act="save-langs">✓ Save Changes</button>
+            <button class="ad-btn block" data-act="test-voice" data-id="${chosen.code}"><vx-i class=ico-play aria-hidden=true></vx-i> Test Voice</button>
+            <button class="ad-btn primary block" data-act="save-langs"><vx-i class=ico-check aria-hidden=true></vx-i> Save Changes</button>
             <p class="ad-muted" style="text-align:center">${langDraft ? "You have unsaved changes." : "Changes apply the next time someone opens VOXA. English stays on."}</p>
             <div class="ad-between" style="border-top:1px solid var(--line);padding-top:12px"><span><b>Auto-Detect Language</b><br><small class="ad-muted">VOXA follows a language switch when English is selected.</small></span>
                 <input type="checkbox" class="switch" checked disabled aria-label="Auto-detect, always on"></div>
@@ -604,11 +604,11 @@
         return `<div class="ad-stack">
         <div class="stats">${stat("providers", "Active Providers", active, "AI providers switched on")}
             ${stat("clock", "Uptime", upTime(), "Since the last restart")}
-            ${stat("bolt", "Avg Latency", ms(latency), "Time to get a reply")}${stat("money", "Monthly Cost", "—", "Check each provider's dashboard")}</div>
+            ${stat("bolt", "Avg Latency", ms(latency), "Time to get a reply")}${stat("money", "Monthly Cost", "N/A", "Check each provider's dashboard")}</div>
         <div class="prov-grid">${list.filter(p => !query || p.name.toLowerCase().includes(query)).map(p => `<div class="ad-card prov ${p.id === chosen.id ? "on" : ""}">
             <div class="ad-row" style="flex-wrap:nowrap"><span class="brand">${p.name[0].toUpperCase()}</span><span style="flex:1;min-width:0"><b>${p.name}</b><br><small class="ad-muted">${esc(p.kind)}</small></span><span class="tag ${p.state[1]}">${p.state[0]}</span></div>
-            <div class="two"><div><small>Latency</small>${p.ai ? ms(p.latency) : "—"}</div><div><small>Success</small>${p.ai && p.success !== null ? `${p.success}%` : "—"}</div></div>
-            <div class="ad-between ad-muted"><span>Usage</span><span>${p.ai ? plural(p.ok, "reply", "replies") : "—"}</span></div>${bar(p.ai ? p.ok * 100 / busiest : 0)}
+            <div class="two"><div><small>Latency</small>${p.ai ? ms(p.latency) : "N/A"}</div><div><small>Success</small>${p.ai && p.success !== null ? `${p.success}%` : "N/A"}</div></div>
+            <div class="ad-between ad-muted"><span>Usage</span><span>${p.ai ? plural(p.ok, "reply", "replies") : "N/A"}</span></div>${bar(p.ai ? p.ok * 100 / busiest : 0)}
             <div class="ad-row" style="margin-top:9px;flex-wrap:nowrap"><button class="ad-btn primary block" data-act="pick-provider" data-id="${p.id}">${icon("settings")} Configure</button><button class="ad-btn" data-act="provider-menu" data-id="${p.id}" aria-label="More for ${p.name}">${icon("more")}</button></div></div>`).join("")}</div>
         <div class="prov-low"><div class="ad-stack">
             <section class="ad-card"><header><div><h2>Provider Usage</h2><p class="ad-muted">AI replies per day</p></div><select class="ad-select" data-change="chartDays" aria-label="Chart period">${[20, 7].map(d => `<option value="${d}" ${view.chartDays === d ? "selected" : ""}>Last ${d} days</option>`).join("")}</select></header>${usageChart()}</section>
@@ -620,14 +620,14 @@
                 : chosen.id === "twilio" ? `<dt>Account SID</dt><dd>${data.keys.twilio_sid ? "Set" : "Not set"}</dd><dt>Auth Token</dt><dd>${data.keys.twilio_token ? "Set (hidden)" : "Not set"}</dd><dt>Phone Number</dt><dd>${esc(data.keys.twilio_number || "Not set")}</dd><dt>Webhook URL</dt><dd>${esc(location.origin)}/twiml</dd>`
                 : chosen.id === "ngrok" ? "<dt>Status</dt><dd>Render gives VOXA its public address</dd>" : "<dt>Status</dt><dd>Used through Twilio once phone calls are on</dd>"}</dl>
             <div><p class="ad-muted">Capabilities</p><span class="tag">${chosen.ai ? "Chat replies" : chosen.id === "ngrok" ? "Tunnel" : "Voice"}</span></div>
-            ${chosen.ai ? `<button class="ad-btn primary block" data-act="test-provider" data-id="${chosen.id}" ${chosen.ai.key ? "" : "disabled"}>⚡ Test Connection</button>` : off("Test Connection", "block")}
+            ${chosen.ai ? `<button class="ad-btn primary block" data-act="test-provider" data-id="${chosen.id}" ${chosen.ai.key ? "" : "disabled"}><vx-i class=ico-bolt aria-hidden=true></vx-i> Test Connection</button>` : off("Test Connection", "block")}
             ${chosen.ai ? `<div class="ad-between"><span>Use this provider</span><input type="checkbox" class="switch" id="providerOn" ${chosen.ai.on ? "checked" : ""} aria-label="Use ${chosen.name}"></div>
                 <button class="ad-btn block" data-act="save-provider" data-id="${chosen.id}">Save</button>` : off("Save", "block")}
             <a class="ad-link" href="#settings">Change priority in System Settings ›</a></section></div></div>`;
     }
 
     const eventTable = events => `<div class="scroll"><table class="ad-table"><thead><tr><th>Event</th><th>Provider</th><th>Time</th><th>Status</th></tr></thead><tbody>${events.map(e =>
-        `<tr><td><span class="tag ${e.status === "Success" ? "ok" : "warn"} dot">${e.status === "Success" ? "✓" : "!"}</span> ${esc(e.event)}</td><td>${NAMES[e.provider] || esc(e.provider)}</td><td>${ago(e.at)}</td><td><span class="tag ${e.status === "Success" ? "ok" : "warn"}">${e.status}</span></td></tr>`).join("")}</tbody></table></div>`;
+        `<tr><td><span class="tag ${e.status === "Success" ? "ok" : "warn"} dot">${e.status === "Success" ? "<vx-i class=ico-check aria-hidden=true></vx-i>" : "!"}</span> ${esc(e.event)}</td><td>${NAMES[e.provider] || esc(e.provider)}</td><td>${ago(e.at)}</td><td><span class="tag ${e.status === "Success" ? "ok" : "warn"}">${e.status}</span></td></tr>`).join("")}</tbody></table></div>`;
 
     /* ---------- 7. Billing ---------- */
 
@@ -656,7 +656,7 @@
                 <div class="ad-between"><span class="ad-row" style="flex-wrap:nowrap"><span class="brand">${icon(PLAN_ICONS[i])}</span><span><b style="font-size:15px">${name}</b><br><small class="ad-muted">${who}</small></span></span>${i === 1 ? '<span class="tag">Most Popular</span>' : ""}</div>
                 <span><strong>${price}</strong> / month</span><ul>${points.map(p => `<li>${p}</li>`).join("")}</ul>
                 <div class="ad-between ad-muted"><span>${i ? 0 : count} subscribers</span><span>₦0 revenue</span></div>${i ? bar(0) : '<span class="ad-btn">Current Plan Mix</span>'}</div>`).join("")}</div>
-            <section class="ad-card"><header><div><h2>Revenue</h2><p class="ad-muted">Monthly revenue · last 6 months</p></div><span class="ad-row ad-muted">● Revenue <select class="ad-select" aria-label="Currency"><option>₦</option></select></span></header>
+            <section class="ad-card"><header><div><h2>Revenue</h2><p class="ad-muted">Monthly revenue · last 6 months</p></div><span class="ad-row ad-muted"><vx-i class=ico-dot aria-hidden=true></vx-i> Revenue <select class="ad-select" aria-label="Currency"><option>₦</option></select></span></header>
                 <div class="plot"><div class="y">${["₦5M", "₦4M", "₦3M", "₦2M", "₦1M", "₦0"].map(v => `<span>${v}</span>`).join("")}</div>
                 <svg class="chart" viewBox="0 0 600 145" preserveAspectRatio="none" role="img" aria-label="No revenue yet">${[10, 36, 62, 88, 114].map(y => `<line x1="0" y1="${y}" x2="600" y2="${y}" stroke="currentColor" opacity=".18" vector-effect="non-scaling-stroke"/>`).join("")}<line x1="0" y1="140" x2="600" y2="140" stroke="currentColor" stroke-width="2"/></svg></div>
                 <div class="axis" style="padding-left:30px">${months.map(m => `<span>${m}</span>`).join("")}</div></section>
@@ -664,10 +664,10 @@
                 <div class="scroll"><table class="ad-table"><thead><tr><th>User</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th><th>Invoice</th></tr></thead></table></div>${empty("No transactions yet.")}</section>
         </div>
         <section class="ad-card ad-stack"><h2>Billing Details</h2>
-            <div class="set-row" style="margin:0"><span class="ad-avatar">—</span><span><b>No paying customer yet</b><small>Details appear after the first payment</small></span></div>
-            <dl class="kv">${["Plan", "Amount", "Status", "Invoice", "Date"].map(k => `<dt>${k}</dt><dd>—</dd>`).join("")}</dl>
+            <div class="set-row" style="margin:0"><span class="ad-avatar">N/A</span><span><b>No paying customer yet</b><small>Details appear after the first payment</small></span></div>
+            <dl class="kv">${["Plan", "Amount", "Status", "Invoice", "Date"].map(k => `<dt>${k}</dt><dd>N/A</dd>`).join("")}</dl>
             <h3>Payment Method</h3><div class="set-row" style="margin:0"><span class="brand">${icon("billing")}</span><span><b>No card</b><small>No payment provider connected</small></span><button class="ad-link" disabled>Change</button></div>
-            <dl class="kv"><dt>Billing Cycle</dt><dd>Monthly</dd><dt>Next Renewal</dt><dd>—</dd></dl>
+            <dl class="kv"><dt>Billing Cycle</dt><dd>Monthly</dd><dt>Next Renewal</dt><dd>N/A</dd></dl>
             ${off(`${icon("download")} Download Invoice`, "primary block")}${off(`${icon("transfer")} Refund`, "block")}${off("Cancel Subscription", "danger block")}
         </section></div>`;
     }
@@ -702,28 +702,28 @@
         return `<div class="settings">
         <div class="ad-stack">
             <section class="ad-card hero"><a class="photo" href="index.html" aria-label="Change photo in VOXA">${avatar(me || { name: "VOXA Admin" }, "big")}<span>${icon("camera")}</span></a><h2>${esc(me?.name || "VOXA Admin")}</h2><span class="ad-muted">${esc(data.me.email)}</span>
-                <span class="ad-row" style="justify-content:center"><span class="tag">✉ ${esc(data.me.email)}</span><span class="tag">✆ ${esc(me?.phone || "No phone number")}</span></span>
+                <span class="ad-row" style="justify-content:center"><span class="tag"><vx-i class=ico-mail aria-hidden=true></vx-i> ${esc(data.me.email)}</span><span class="tag"><vx-i class=ico-phone aria-hidden=true></vx-i> ${esc(me?.phone || "No phone number")}</span></span>
                 <a class="ad-btn primary block" href="index.html">${icon("edit")} Edit Profile in VOXA</a>
                 <div class="pair"><span>${icon("calendar")}<span><small>Joined</small><b>${date(me?.joined)}</b></span></span><span>${icon("shield")}<span><small>Role</small><b>Super Admin · Full Access</b></span></span></div></section>
             <section class="ad-card">${head("AI Provider Settings", "Manage AI models and failover priority.", "link")}
                 ${draft.providers.map((p, i) => {
                     const info = data.providers.find(x => x.name === p.name);
                     return `<div class="set-row" draggable="true" data-drag="${i}"><span class="brand">${NAMES[p.name][0]}</span><span><b>${NAMES[p.name]}</b><small>${esc(info.model)} · ${i ? "Fallback" : "Primary"}${info.key ? "" : " · no key"}</small></span>
-                        <button class="tag" data-act="move-up" data-id="${i}" title="Move up">P${i + 1}${i ? " ↑" : ""}</button><input type="checkbox" class="switch" data-change="prov-on" data-id="${i}" ${p.on ? "checked" : ""} aria-label="Use ${NAMES[p.name]}"></div>`;
+                        <button class="tag" data-act="move-up" data-id="${i}" title="Move up">P${i + 1}${i ? " <vx-i class=ico-arrow-up aria-hidden=true></vx-i>" : ""}</button><input type="checkbox" class="switch" data-change="prov-on" data-id="${i}" ${p.on ? "checked" : ""} aria-label="Use ${NAMES[p.name]}"></div>`;
                 }).join("")}
                 <p class="ad-muted" style="margin-top:8px">Priority order: drag to reorder, or tap P2 or P3 to move up. </p><button class="ad-link" data-act="keys">Manage API Keys ›</button></section>
             <section class="ad-card">${head("Twilio Settings", "Configure calling & SMS integration.", "calls")}
                 ${[["Account SID", k.twilio_sid ? "••••••••••••" : "Not set"], ["Auth Token", k.twilio_token ? "••••••••••••" : "Not set"], ["Phone Number", esc(k.twilio_number || "Not set")]]
                     .map(([label, value]) => `<div class="field"><span>${label}</span><span class="box-value">${value}</span><button class="ad-icon" disabled aria-label="${label} is hidden">${icon("eye")}</button></div>`).join("")}
-                <div class="ad-between" style="margin-top:10px"><span class="tag warn">Calling coming soon</span>${off("▷ Test Connection")}</div></section>
+                <div class="ad-between" style="margin-top:10px"><span class="tag warn">Calling coming soon</span>${off("<vx-i class=ico-play aria-hidden=true></vx-i> Test Connection")}</div></section>
         </div>
         <div class="ad-stack">
-            <section class="ad-card">${head("Voice Settings", "Default voice for people who have not chosen one.", "wave", '<button class="ad-btn" data-act="default-voice">✦ Default Voice</button>')}
+            <section class="ad-card">${head("Voice Settings", "Default voice for people who have not chosen one.", "wave", '<button class="ad-btn" data-act="default-voice"><vx-i class=ico-sparkle aria-hidden=true></vx-i> Default Voice</button>')}
                 <p><b>Voice Type</b></p><div class="voices">${VOICES.map(([name, note, pitch]) => `<button class="${draft.voice.pitch === pitch ? "on" : ""}" data-act="voice" data-id="${pitch}">
                     <span class="ad-avatar">${name[0]}</span><b>${name}</b><small>${note}</small>${wave(name + note)}</button>`).join("")}</div>
                 <div class="ad-between"><b>Voice Speed</b><span class="tag" id="rateText">${draft.voice.rate.toFixed(1)}x</span></div>
-                <div class="speed"><span aria-hidden="true">🐢</span><input type="range" id="rate" min="0.5" max="2" step="0.1" value="${draft.voice.rate}" aria-label="Voice speed"><span aria-hidden="true">🐇</span></div><div class="axis" style="padding:0 24px"><span>0.5x</span><span>1.0x</span><span>1.5x</span><span>2.0x</span></div>
-                <div class="set-row"><button class="round-play" data-act="preview" aria-label="Play preview">${icon("play")}</button><span><small>Preview voice</small>${wave("previewvoice")}</span><button class="ad-btn" data-act="preview">▷ Test Voice</button></div></section>
+                <div class="speed"><span aria-hidden="true"><vx-i class=ico-turtle aria-hidden=true></vx-i></span><input type="range" id="rate" min="0.5" max="2" step="0.1" value="${draft.voice.rate}" aria-label="Voice speed"><span aria-hidden="true"><vx-i class=ico-rabbit aria-hidden=true></vx-i></span></div><div class="axis" style="padding:0 24px"><span>0.5x</span><span>1.0x</span><span>1.5x</span><span>2.0x</span></div>
+                <div class="set-row"><button class="round-play" data-act="preview" aria-label="Play preview">${icon("play")}</button><span><small>Preview voice</small>${wave("previewvoice")}</span><button class="ad-btn" data-act="preview"><vx-i class=ico-play aria-hidden=true></vx-i> Test Voice</button></div></section>
             <section class="ad-card">${head("Language Settings", "Enable languages VOXA can speak and understand.", "languages")}
                 ${Object.keys(FLAGS).map(code => {
                     const l = LANGS.find(x => x.code === code);
@@ -744,7 +744,7 @@
                 <p class="ad-muted" style="margin:10px 0 4px">Maintenance Message</p><textarea id="message" maxlength="300" aria-label="Maintenance message">${esc(draft.maintenance.message)}</textarea>
                 <div class="ad-between" style="margin-top:8px"><span class="tag ${data.settings.maintenance.on ? "warn" : "ok"}">Status: ${data.settings.maintenance.on ? "Maintenance" : "Live"}</span><a class="ad-link" href="${API}/health" target="_blank" rel="noopener">View Status Page ›</a></div></section>
         </div>
-        <div class="ad-card savebar"><button class="ad-btn" data-act="defaults">↺ Reset to Defaults</button><button class="ad-btn" data-act="cancel">Cancel</button><button class="ad-btn primary" data-act="save">✓ Save Changes</button></div>
+        <div class="ad-card savebar"><button class="ad-btn" data-act="defaults"><vx-i class=ico-refresh aria-hidden=true></vx-i> Reset to Defaults</button><button class="ad-btn" data-act="cancel">Cancel</button><button class="ad-btn primary" data-act="save"><vx-i class=ico-check aria-hidden=true></vx-i> Save Changes</button></div>
         </div>`;
     }
 
@@ -756,8 +756,8 @@
         const healthy = data.database && data.providers.some(p => p.on && p.key);
         const todayChats = data.conversations.filter(c => day(c.date) === today()).length;
 
-        if (page === "dashboard") return `<div class="side-card"><b>✦ Admin Access</b><span class="ad-muted">Full control &amp; insights</span><button class="ad-btn primary" data-act="logs">View Activity →</button></div>`;
-        if (page === "settings") return `<div class="side-card"><b>🛡 Admin Control</b><span class="ad-muted">Full system access. Manage VOXA for all users.</span><button class="ad-btn primary" data-act="logs">View Activity Log →</button></div>`;
+        if (page === "dashboard") return `<div class="side-card"><b><vx-i class=ico-sparkle aria-hidden=true></vx-i> Admin Access</b><span class="ad-muted">Full control &amp; insights</span><button class="ad-btn primary" data-act="logs">View Activity <vx-i class=ico-arrow-right aria-hidden=true></vx-i></button></div>`;
+        if (page === "settings") return `<div class="side-card"><b><vx-i class=ico-shield aria-hidden=true></vx-i> Admin Control</b><span class="ad-muted">Full system access. Manage VOXA for all users.</span><button class="ad-btn primary" data-act="logs">View Activity Log <vx-i class=ico-arrow-right aria-hidden=true></vx-i></button></div>`;
 
         const status = `<div class="side-card"><b><span class="tag ${healthy ? "ok" : "warn"}">${healthy ? "All systems operational" : "Needs attention"}</span></b><span class="ad-muted">VOXA AI · phone coming soon</span></div>`;
 
@@ -765,7 +765,7 @@
             <div class="ad-between ad-muted"><span>Up ${upTime()}</span><span>Latency ${ms(overall().latency)}</span></div></div>`;
 
         return page === "conversations"
-            ? `${health}<div class="side-card"><span class="ad-muted">Total Usage Today</span><b style="font-size:19px">${plural(todayChats, "conversation")}</b><a class="ad-btn" href="#dashboard">View Reports →</a></div>` : status;
+            ? `${health}<div class="side-card"><span class="ad-muted">Total Usage Today</span><b style="font-size:19px">${plural(todayChats, "conversation")}</b><a class="ad-btn" href="#dashboard">View Reports <vx-i class=ico-arrow-right aria-hidden=true></vx-i></a></div>` : status;
     }
 
     function render() {
@@ -778,7 +778,7 @@
         $("search").placeholder = placeholder;
         // This page has its own search box above the list, as in the design.
         $("search").parentElement.classList.toggle("hidden", page === "conversations");
-        $("badge").innerHTML = page === "conversations" ? '<div class="ad-console">🛡 ADMIN CONSOLE</div>' : "";
+        $("badge").innerHTML = page === "conversations" ? '<div class="ad-console"><vx-i class=ico-shield aria-hidden=true></vx-i> ADMIN CONSOLE</div>' : "";
         $("nav").innerHTML = Object.entries(PAGES).map(([id, [label]]) =>
             `<a href="#${id}" class="${id === page ? "on" : ""}" ${id === page ? 'aria-current="page"' : ""}>${icon(id)}${label}${id === "calls" ? '<span class="count">0</span>' : ""}</a>`).join("");
         $("sideCards").innerHTML = sideCards();

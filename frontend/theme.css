@@ -73,11 +73,14 @@ body[data-voxa-state="listening"] .vx-orb, body[data-voxa-state="speaking"] .vx-
 .au-demo { margin: 0; font-size: 11px; text-align: center; opacity: .6; }
 #googleButton { min-height: 44px; max-width: 100%; text-align: center; font-size: 13px; }
 
-html[data-theme="dark"] .vx-theme::after { content: "☀ Light"; }
-html[data-theme="light"] .vx-theme::after { content: "☾ Dark"; }
+html[data-theme="dark"] .vx-theme::after { content: "Light"; }
+html[data-theme="light"] .vx-theme::after { content: "Dark"; }
 
 /* Phones: the language list is a sheet that always fits on screen. */
 @media (max-width: 600px) {
     .vx-lang-panel { position: fixed; top: 12px; left: 12px; right: 12px; bottom: auto; }
     .vx-lang-list { max-height: 45vh; max-height: 45dvh; }
 }
+
+html[data-theme="dark"] .vx-theme::before { --i: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%224%22/%3E%3Cpath d=%22M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19%22/%3E%3C/svg%3E"); content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; background-color: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; margin-right: 6px; }
+html[data-theme="light"] .vx-theme::before { --i: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z%22/%3E%3C/svg%3E"); content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; background-color: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; margin-right: 6px; }

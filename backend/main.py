@@ -7,7 +7,7 @@ from urllib.parse import parse_qsl, urlparse
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -107,11 +107,23 @@ def has_api_key(request):
     )
 
 
+FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
+
+PAGE_FILES = {
+    "/" + item.relative_to(FRONTEND).as_posix()
+    for item in FRONTEND.rglob("*") if item.is_file()
+}
+
+
 @app.middleware("http")
 async def protect_private_routes(request: Request, call_next):
 
     path = request.url.path
     request.state.user = None
+
+    # The pages are also served from the short address, voxas.app/.
+    if request.method in ("GET", "HEAD") and path in PAGE_FILES:
+        return await call_next(request)
 
     # OPTIONS is the browser's permission check. It returns no data.
     # /app holds only the pages themselves, never data.
@@ -176,7 +188,8 @@ async def protect_private_routes(request: Request, call_next):
     )
 
 
-# THE APP ITSELF, at /app/, so one HTTPS link serves the pages and the API.
+# THE APP ITSELF, so one HTTPS link serves the pages and the API. People see it
+# at /, and /app/ still works for installed apps and older links.
 # The pages are public; the data behind them needs a signed-in account.
 
 app.mount(
@@ -206,9 +219,10 @@ class ChatRequest(BaseModel):
 @app.get("/")
 def home(request: Request = None):
 
-    # A browser opening the link goes to the app. Other callers get the status.
-    if request and "text/html" in request.headers.get("accept", ""):
-        return RedirectResponse("/app/")
+    # Browsers, search engines and link previews get the website. A caller that
+    # asks for JSON gets the status.
+    if request and "application/json" not in request.headers.get("accept", ""):
+        return FileResponse(FRONTEND / "index.html")
 
     return {
         "message": "Welcome to VOXA!",
@@ -869,3 +883,7 @@ def close_session(session_id: str):
     return {
         "message": "Session ended successfully"
     }
+
+
+# Last, so every route above is matched first.
+app.mount("/", StaticFiles(directory=str(FRONTEND), html=True), name="site")

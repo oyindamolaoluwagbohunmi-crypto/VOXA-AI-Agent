@@ -68,17 +68,21 @@
         const ring = make("i", "", String(item.score));
         const index = ideas.indexOf(item);
 
-        const bookmark = action(item.saved ? "★" : "☆",
+        const bookmark = action("",
             `${item.saved ? "Remove bookmark from" : "Bookmark"} ${item.title}`, () => {
                 item.saved = !item.saved;
                 render();
+
+        vxSet(bookmark, "[[star]]");
+
+        bookmark.classList.toggle("is-saved", Boolean(item.saved));
                 grid.querySelector(`[data-idea="${index}"]`)?.focus();
             }, "bi-mark");
 
         bookmark.dataset.idea = index;
         bookmark.setAttribute("aria-pressed", String(item.saved));
 
-        top.append(make("i", `rm-icon ${item.tone}`, item.icon),
+        top.append(vxSet(make("i", `rm-icon ${item.tone}`), "[[sparkles]]"),
             make("span", `tk-tag bi-label ${item.tone}`, item.label), bookmark);
 
         ring.style.setProperty("--score", `${item.score}%`);
@@ -89,7 +93,8 @@
 
         item.tags.forEach(tag => foot.append(make("span", "bi-tag", tag)));
         if (item.link) {
-            const view = action("View Idea →", `View ${item.title}`, () => plan(view, item), "bi-view");
+            const view = action("View Idea", `View ${item.title}`, () => plan(view, item), "bi-view");
+            vxSet(view, "View Idea [[arrow-right]]");
             foot.append(view);
         }
         foot.append(action("ıılı", `Hear the idea: ${item.title}`,
@@ -123,7 +128,7 @@
             const row = make("li");
             const words = make("span", "", item.short);
             words.append(make("small", "", item.place));
-            row.append(make("i", "", item.icon), words,
+            row.append(vxSet(make("i"), "[[sparkles]]"), words,
                 make("em", "bi-points", item.score ? `${item.score} Score` : "New"));
             return row;
         }));
@@ -158,7 +163,7 @@
             const cut = clean.search(/[.:\n]/);
             const title = clean.slice(0, cut > 0 ? cut : 60).trim();
             ideas.unshift({
-                cat: category === "all" ? "services" : category, label: "VOXA idea", tone: "info", icon: "✨",
+                cat: category === "all" ? "services" : category, label: "VOXA idea", tone: "info", icon: "sparkles",
                 title, short: title, place: "Suggested by VOXA", saved: false, link: true,
                 text: clean.slice(cut > 0 ? cut + 1 : 0).trim(), tags: ["AI suggestion"]
             });

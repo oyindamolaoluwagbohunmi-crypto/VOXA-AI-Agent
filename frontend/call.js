@@ -33,7 +33,7 @@
         const icon = document.createElement("i");
         const words = document.createElement("span");
         const small = document.createElement("small");
-        icon.textContent = "📞";
+        vxSet(icon, "[[phone]]");
         small.textContent = detail;
         words.append(title, small);
         node.append(icon, words);

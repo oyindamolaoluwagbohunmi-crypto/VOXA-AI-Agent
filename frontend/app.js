@@ -7,7 +7,7 @@
     function make(tag, className, text) {
         const node = document.createElement(tag);
         if (className) node.className = className;
-        if (text !== undefined) node.textContent = text;
+        if (text !== undefined) vxSet(node, text);
         return node;
     }
 
@@ -82,11 +82,11 @@
 
                     row.append(
                         button("Copy", "Copy reply", () => navigator.clipboard.writeText(text)),
-                        button("👍", "Good reply", event => {
+                        button("[[thumbs-up]]", "Good reply", event => {
                             VoxaUI.save("voxa-feedback", [...VoxaUI.load("voxa-feedback", []), text].slice(-50));
-                            event.currentTarget.textContent = "👍 Saved";
+                            vxSet(event.currentTarget, "[[thumbs-up]] Saved");
                         }),
-                        button("🔊", "Play this reply again", () => speakText(text))
+                        button("[[volume]]", "Play this reply again", () => speakText(text))
                     );
 
                     node.append(row);
@@ -200,7 +200,7 @@
 
         const date = new Date(item.date);
         const head = make("div", "db-head");
-        head.append(make("h2", "", title(item)), button("⋯", "More options", () => options(item)));
+        head.append(make("h2", "", title(item)), button("[[more]]", "More options", () => options(item)));
 
         const info = make("p", "db-meta",
             `${language(item)} · ${item.source === "phone" ? "Phone" : "Browser"} · ${clock(date)}`);
@@ -218,14 +218,14 @@
         });
 
         const player = make("div", "db-player");
-        player.append(button("▶", "Read aloud", () => readAloud(item)), wave(),
+        player.append(button("[[play]]", "Read aloud", () => readAloud(item)), wave(),
             make("small", "", "Read aloud by VOXA. Audio is not recorded."));
 
         const actions = make("div", "db-detail-actions");
         actions.append(
-            button("↻ Replay", "Read aloud again", () => readAloud(item)),
-            button("⤓ Download", "Download the transcript", () => download(item)),
-            button("🗑 Delete", "Delete this conversation", () => remove(item), "danger")
+            button("[[refresh]] Replay", "Read aloud again", () => readAloud(item)),
+            button("[[download]] Download", "Download the transcript", () => download(item)),
+            button("[[trash]] Delete", "Delete this conversation", () => remove(item), "danger")
         );
 
         detail.append(head, info, meta, chat, player, actions);
@@ -269,8 +269,8 @@
                 if (innerWidth < 1000) detail.scrollIntoView({ behavior: "smooth" });
             });
 
-            card.append(button("▶", "Read aloud", () => readAloud(item)), open, wave(),
-                button("⋯", "More options", () => options(item)));
+            card.append(button("[[play]]", "Read aloud", () => readAloud(item)), open, wave(),
+                button("[[more]]", "More options", () => options(item)));
             list.append(card);
 
         });

@@ -94,7 +94,7 @@
             const box = make("input");
             const words = make("div", "tk-words");
             const tags = make("div", "tk-tags");
-            const more = make("button", "tk-more", "⋯");
+            const more = vxSet(make("button", "tk-more"), "[[more]]");
 
             box.type = "checkbox";
             box.checked = item.done;
@@ -108,11 +108,11 @@
 
             words.append(make("b", "", item.title), make("small", "", item.note));
 
-            if (item.done) tags.append(make("span", "tk-tag done", "✓ Completed"));
+            if (item.done) tags.append(vxSet(make("span", "tk-tag done"), "[[check]] Completed"));
             else if (item.priority) tags.append(make("span", `tk-tag ${item.priority.toLowerCase()}`, `• ${item.priority}`));
 
             tags.append(make("span", `tk-tag when ${state}`,
-                state === "overdue" ? `⚠ Overdue • ${day(item.offset)}` : `${day(item.offset)} • ${item.time}`));
+                state === "overdue" ? `Overdue • ${day(item.offset)}` : `${day(item.offset)} • ${item.time}`));
 
             more.type = "button";
             more.title = "More options";

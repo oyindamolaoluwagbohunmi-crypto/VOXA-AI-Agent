@@ -1,5 +1,5 @@
 /* =========================================================
-   VOXA — COMPLETE WEBSITE & APPLICATION STYLESHEET
+   VOXA: COMPLETE WEBSITE & APPLICATION STYLESHEET
    Brand: Black | White | Electric Purple
    Tagline: The voice that works for you.
 ========================================================= */
@@ -2496,7 +2496,7 @@ body[data-voxa-state="thinking"] .dashboard-waveform span {
 
 
 /* =========================================================
-   33. RESPONSIVE — TABLETS
+   33. RESPONSIVE: TABLETS
 ========================================================= */
 
 @media (max-width: 1100px) {
@@ -2547,7 +2547,7 @@ body[data-voxa-state="thinking"] .dashboard-waveform span {
 
 
 /* =========================================================
-   34. RESPONSIVE — SMALL TABLETS
+   34. RESPONSIVE: SMALL TABLETS
 ========================================================= */
 
 @media (max-width: 850px) {
@@ -2604,7 +2604,7 @@ body[data-voxa-state="thinking"] .dashboard-waveform span {
 
 
 /* =========================================================
-   35. RESPONSIVE — MOBILE
+   35. RESPONSIVE: MOBILE
 ========================================================= */
 
 @media (max-width: 700px) {
@@ -2866,7 +2866,7 @@ body[data-voxa-state="thinking"] .dashboard-waveform span {
 
 
 /* =========================================================
-   36. RESPONSIVE — SMALL PHONES
+   36. RESPONSIVE: SMALL PHONES
 ========================================================= */
 
 @media (max-width: 420px) {

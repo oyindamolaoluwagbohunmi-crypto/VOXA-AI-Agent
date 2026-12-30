@@ -59,7 +59,7 @@ html[data-theme="light"] .db-orb .db-wave { fill: #541CBC; stroke: #FCFCFC; stro
 .db-dot { width: 14px; height: 14px; border-radius: 50%; background: #6C24CC; border: 3px solid var(--text); }
 .db-actions { position: relative; display: flex; justify-content: center; width: 100%; }
 #appArea .db-talk { min-width: 210px; padding: 13px 30px; border: 0; border-radius: 999px; background: linear-gradient(90deg, #541CBC, #6C24CC); color: #FCFCFC; font-size: 16px; font-weight: 700; box-shadow: 0 0 24px color-mix(in srgb, #6C24CC 60%, transparent); }
-.db-talk::before { content: "🎙 "; }
+.db-talk::before { --i: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%229%22 y=%222%22 width=%226%22 height=%2212%22 rx=%223%22/%3E%3Cpath d=%22M5 11a7 7 0 0 0 14 0M12 18v4%22/%3E%3C/svg%3E"); content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; background-color: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; margin-right: 6px; }
 .db-side-actions { position: absolute; right: 0; display: flex; gap: 8px; }
 
 .db-rec { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--bad); margin-right: 6px; }
@@ -305,7 +305,7 @@ html[data-theme="light"] .db-orb .db-wave { fill: #541CBC; stroke: #FCFCFC; stro
 .st-voice small { display: block; font-size: 11px; opacity: .8; }
 .st-voice .db-mini-wave { height: 18px; gap: 1px; margin-top: 4px; opacity: .8; }
 .st-voice .db-mini-wave i { height: 4px; } .st-voice .db-mini-wave i:nth-child(3n) { height: 11px; } .st-voice .db-mini-wave i:nth-child(5n) { height: 16px; }
-#appArea .st-voice.on::after { content: "✔"; align-self: flex-start; margin-left: auto; color: var(--accent); font-size: 12px; }
+#appArea .st-voice.on::after { --i: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M8 12l3 3 5-6%22/%3E%3C/svg%3E"); content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; background-color: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; align-self: flex-start; margin-left: auto; color: var(--accent); font-size: 12px; }
 .st-preview { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 8px; border-radius: 10px; border: 1px solid var(--line); }
 
 /* Billing (design page 10) */
@@ -326,7 +326,7 @@ html[data-theme="light"] .db-orb .db-wave { fill: #541CBC; stroke: #FCFCFC; stro
 .bl-tag { font-size: 13px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .bl-plan ul { list-style: none; margin: 0; padding: 0; flex: 1; font-size: 13px; }
 .bl-plan li { padding: 3px 0; }
-.bl-plan li::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+.bl-plan li::before { --i: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 6 9 17l-5-5%22/%3E%3C/svg%3E"); content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; background-color: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; margin-right: 6px; color: var(--accent); font-weight: 700; }
 #appArea .bl-plan button, #appArea .bl-add { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid var(--line); background: none; color: var(--text); opacity: .75; }
 #appArea .bl-plan .bl-main { border: 0; background: #6C24CC; color: #FCFCFC; font-weight: 700; }
 #appArea .bl-add { border-style: dashed; margin-top: 8px; }
@@ -351,3 +351,5 @@ html[data-theme="light"] .db-orb .db-wave { fill: #541CBC; stroke: #FCFCFC; stro
 .rm-quick select, .rm-pair input, #remWords { margin-bottom: 8px; }
 #appArea button:not(:disabled), .lp-soon { cursor: pointer; }
 button.lp-soon { border: 0; background: none; color: inherit; font: inherit; }
+
+.is-saved vx-i.ico-star { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath fill=%22black%22 d=%22M12 2l3 6.3 7 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l7-1z%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath fill=%22black%22 d=%22M12 2l3 6.3 7 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l7-1z%22/%3E%3C/svg%3E"); }

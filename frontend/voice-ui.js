@@ -134,7 +134,7 @@ const VoxaLang = (() => {
             const search = panel.querySelector("input");
             const list = panel.querySelector(".vx-lang-list");
 
-            toggle.textContent = `Language: ${current().name} ▾`;
+            vxSet(toggle, `Language: ${current().name} [[chevron-down]]`);
 
             function fill() {
 

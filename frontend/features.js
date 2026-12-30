@@ -18,14 +18,26 @@
 
     each("[data-bell]", bell => bell.addEventListener("click", () => {
         const lines = [
-            ...reminders().filter(r => VoxaUI.daysFrom(r.due) === 0).map(r => `🔔 ${r.time}  ${r.title}`),
-            ...tasks().filter(t => !t.done && VoxaUI.daysFrom(t.due) === 0).map(t => `✓ Task: ${t.title}`)
+            ...reminders().filter(r => VoxaUI.daysFrom(r.due) === 0).map(r => `Reminder: ${r.time}  ${r.title}`),
+            ...tasks().filter(t => !t.done && VoxaUI.daysFrom(t.due) === 0).map(t => `Task: ${t.title}`)
         ];
         VoxaUI.dialog("Today", lines.join("\n") || "Nothing due today.");
     }));
 
-    // Home quick actions start a spoken conversation. VOXA advises; it cannot order or book.
-    each("[data-ask]", card => card.addEventListener("click", () => handleUserMessage(card.dataset.ask)));
+    // Home quick actions. Everything is said aloud; nothing is typed or pasted.
+    each("[data-translate]", card => card.addEventListener("click", () => VoxaUI.dictate(
+        "Say what to translate, and into which language",
+        text => handleUserMessage(`Translate this: ${text}`))));
+
+    each("[data-brainstorm]", card => card.addEventListener("click", () => VoxaUI.dictate(
+        "What do you want ideas about?",
+        text => handleUserMessage(`Brainstorm ideas with me about: ${text}`))));
+
+    // Opens Tasks and listens, so the new task appears in front of you.
+    each("[data-add-task]", card => card.addEventListener("click", () => {
+        document.querySelector('.sidebar-link[data-view="tasks"]').click();
+        document.querySelector('[data-view="tasks"] .tk-add').click();
+    }));
 
     /* Profile */
     const profileChanged = () => {
@@ -229,7 +241,7 @@
             .sort((a, b) => a.due.localeCompare(b.due)).slice(0, 3).map(r => {
                 const item = document.createElement("li");
                 const day = VoxaUI.daysFrom(r.due);
-                item.append(row("i", "🔔"), row("span", r.title,
+                item.append(vxSet(row("i", ""), "[[bell]]"), row("span", r.title,
                     `${day === 0 ? "Today" : day === 1 ? "Tomorrow" : r.due}, ${r.time}`));
                 return item;
             }));
