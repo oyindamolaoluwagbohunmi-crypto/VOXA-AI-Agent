@@ -14,6 +14,24 @@
         .filter(item => !oldSamples.includes(item.title));
     const store = () => VoxaUI.save("voxa-ideas", ideas);
 
+    // The tags at the top, with words that point to each one.
+    const KINDS = {
+        food: /food|drink|meal|kitchen|snack|cater|bak(e|ing)/i,
+        fashion: /fashion|beauty|cloth|apparel|wear|skin|hair|cosmetic|jewel|tailor|wardrobe|outfit|shoe/i,
+        farming: /farm|agri|crop|poultry|livestock|harvest/i,
+        tech: /\btech|software|\bapps?\b|digital|automat|platform/i,
+        retail: /retail|commerce|\bshops?\b|market ?place/i,
+        services: /service/i
+    };
+    const guess = words => Object.keys(KINDS).find(kind => KINDS[kind].test(words)) || "services";
+
+    // Ideas suggested earlier were all filed under Services: file them again, once.
+    ideas.forEach(item => {
+        if (item.sorted || item.cat !== "services" || !item.tags.includes("AI suggestion")) return;
+        item.cat = guess(`${item.label} ${item.title}`);
+        item.sorted = true;
+    });
+
     let category = "all";
     let savedOnly = false;
     let selecting = false;
@@ -235,13 +253,22 @@
             : page.querySelector(`[data-cat="${picked}"]`).textContent.trim();
 
         consult(button, { topic: topic || kind, avoid: ideas.slice(0, 40).map(item => item.title) }, data => {
-            ideas.unshift(...data.ideas.map(idea => ({
-                cat: picked === "all" ? "services" : picked, label: idea.tag || "VOXA idea",
+            // The area asked for decides the tag, then the open tag, then VOXA's own.
+            const fresh = data.ideas.map(idea => ({
+                cat: button.dataset.kind || (picked !== "all" ? picked
+                    : KINDS[idea.category] ? idea.category : guess(`${idea.tag} ${idea.title}`)),
+                sorted: true, label: idea.tag || "VOXA idea",
                 tone: "info", icon: "sparkles", title: idea.title, short: idea.title,
                 place: "Suggested by VOXA", saved: false, link: true,
                 text: idea.step ? `${idea.text} First step: ${idea.step}` : idea.text,
                 tags: ["AI suggestion"]
-            })));
+            }));
+            ideas.unshift(...fresh);
+            // If another tag is open, move to the one the new ideas are under.
+            if (category !== "all" && fresh.some(idea => idea.cat !== category)) {
+                const tab = fresh.every(idea => idea.cat === fresh[0].cat) ? fresh[0].cat : "all";
+                page.querySelector(`#ideaCats [data-cat="${tab}"]`).click();
+            }
             // New ideas show straight away, whatever was being searched.
             savedOnly = false;
             document.getElementById("ideaMore").classList.remove("on");

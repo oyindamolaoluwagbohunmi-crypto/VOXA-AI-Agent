@@ -33,8 +33,9 @@ a generic food stall, clothing store or online shop. Do not assume any
 country, city or currency. Give each a distinctive, memorable name.
 Reply with only a JSON array of three objects with these text fields:
 "title" (the name, at most 6 words), "text" (two sentences: what it is, who
-pays and why it works), "step" (one short first step to test it), and
-"tag" (one or two words). Use plain text and never use long dashes."""
+pays and why it works), "step" (one short first step to test it),
+"tag" (one or two words), and "category" (one of food, tech, fashion, farming,
+services, retail). Use plain text and never use long dashes."""
 
 PLAN = """You are a practical business coach. Write a short plan someone can
 listen to: who the customer is, the first three steps, the main startup costs
@@ -101,7 +102,7 @@ def parse(reply):
 
         idea = {
             key: str(item.get(key) or "").strip()[:limit]
-            for key, limit in (("title", 80), ("text", 500), ("step", 200), ("tag", 30))
+            for key, limit in (("title", 80), ("text", 500), ("step", 200), ("tag", 30), ("category", 10))
         }
 
         if idea["title"] and idea["text"]:
