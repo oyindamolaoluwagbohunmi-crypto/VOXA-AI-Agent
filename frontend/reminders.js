@@ -46,6 +46,9 @@
 
     let onDay = "";
 
+    // Spoken the same way as the sample under "How it works".
+    const spoken = title => `This is a VOXA reminder: ${title}`;
+
     function make(tag, className, text) {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -67,7 +70,7 @@
         voice.type = "button";
         voice.setAttribute("aria-label", `Hear "${item.title}"`);
         voice.title = "Hear this reminder";
-        voice.addEventListener("click", () => speakText(item.title));
+        voice.addEventListener("click", () => speakText(spoken(item.title)));
 
         node.append(vxSet(make("i", `rm-icon ${item.tone}`), "[[bell]]"), words, voice);
 
@@ -221,7 +224,7 @@
             if (!window.voxaPushOn && window.Notification?.permission === "granted") {
                 try { new Notification("VOXA reminder", { body: item.title }); } catch { /* phones may refuse */ }
             }
-            if (item.voice) speakText(item.title);
+            if (item.voice) speakText(spoken(item.title));
 
             if (item.repeat === "Never") item.fired = true;
             else {
