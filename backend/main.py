@@ -92,7 +92,7 @@ PUBLIC_PATHS = (
 )
 
 # What a signed-in visitor may use, and which of those cost AI credit.
-USER_PATHS = ("sessions", "conversations", "transcribe", "speak", "voice", "push", "data", "ideas")
+USER_PATHS = ("sessions", "conversations", "transcribe", "speak", "voice", "push", "data", "ideas", "feedback")
 
 
 def has_api_key(request):
@@ -613,6 +613,23 @@ def chat_with_voxa(session_id: str, request: ChatRequest):
     save_browser_conversation(get_session(session_id))
 
     return result
+
+
+# FEEDBACK
+# A liked reply, sent to the VOXA team (shown in the admin console).
+
+class FeedbackRequest(BaseModel):
+    reply: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/feedback")
+def send_feedback(data: FeedbackRequest, request: Request):
+    user = request.state.user or {"sub": "local", "name": "This computer"}
+
+    if not control.add_feedback(user, data.reply):
+        raise HTTPException(status_code=503, detail="Feedback could not be saved.")
+
+    return {"ok": True}
 
 
 # BUSINESS IDEAS

@@ -48,9 +48,17 @@
     });
 
     document.getElementById("muteVoice").addEventListener("click", event => {
-        window.voxaMuted = !window.voxaMuted;
-        event.currentTarget.setAttribute("aria-pressed", String(window.voxaMuted));
-        if (window.voxaMuted && isSpeaking) stopSpeech();
+        const muted = window.voxaMuted = !window.voxaMuted;
+        const mute = event.currentTarget;
+        const label = muted ? "Unmute VOXA's voice" : "Mute VOXA's voice";
+        mute.setAttribute("aria-pressed", String(muted));
+        mute.setAttribute("aria-label", label);
+        mute.title = label;
+        // Speaker with sound waves, or with a cross when muted.
+        mute.querySelector("path").setAttribute("d", "M4 9h4l5-4v14l-5-4H4z " +
+            (muted ? "M16 9l6 6 M22 9l-6 6" : "M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12"));
+        if (muted && (isSpeaking || window.speechSynthesis?.speaking)) stopSpeech();
+        showToast(muted ? "VOXA is muted." : "VOXA's voice is on.");
     });
 
     document.getElementById("fullStage").addEventListener("click", () => {
@@ -60,6 +68,24 @@
 
     document.getElementById("askQuestion").addEventListener("click", () =>
         document.getElementById("dashboardStartTalking").click());
+
+    // A like goes to the people who run VOXA. "Sent" only once it has arrived.
+    async function like(control, reply) {
+        control.disabled = true;
+        try {
+            const response = await fetch(`${API_URL}/feedback`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ reply: reply.slice(0, 2000) })
+            });
+            if (!response.ok) throw new Error(`status ${response.status}`);
+            vxSet(control, "[[thumbs-up]] Sent");
+            showToast("Thanks! Your feedback was sent to the VOXA team.");
+        } catch {
+            control.disabled = false;
+            showToast("Feedback could not be sent. Please try again.", "error");
+        }
+    }
 
     /* Add time and actions to each live transcript message. */
     let startedAt = null;
@@ -82,11 +108,12 @@
 
                     row.append(
                         button("Copy", "Copy reply", () => navigator.clipboard.writeText(text)),
-                        button("[[thumbs-up]]", "Good reply", event => {
-                            VoxaUI.save("voxa-feedback", [...VoxaUI.load("voxa-feedback", []), text].slice(-50));
-                            vxSet(event.currentTarget, "[[thumbs-up]] Saved");
-                        }),
-                        button("[[volume]]", "Play this reply again", () => speakText(text))
+                        button("[[thumbs-up]]", "Like: send this reply to the VOXA team",
+                            event => like(event.currentTarget, text)),
+                        button("[[volume]]", "Play this reply again", () => {
+                            if (window.voxaMuted) showToast("VOXA is muted. Tap the speaker button to unmute.");
+                            else speakText(text);
+                        })
                     );
 
                     node.append(row);

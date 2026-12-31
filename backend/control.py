@@ -30,6 +30,8 @@ TABLES = (
     "PRIMARY KEY (kind, target))",
     "CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
     "CREATE TABLE IF NOT EXISTS audit (at TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS feedback (at TEXT NOT NULL, sub TEXT NOT NULL, email TEXT NOT NULL, "
+    "name TEXT NOT NULL, reply TEXT NOT NULL)",
     "CREATE TABLE IF NOT EXISTS ai_usage (day TEXT NOT NULL, provider TEXT NOT NULL, "
     "ok INTEGER NOT NULL, fail INTEGER NOT NULL, ms BIGINT NOT NULL, PRIMARY KEY (day, provider))"
 )
@@ -110,6 +112,7 @@ def forget(sub):
         with connect() as db:
             db.execute("DELETE FROM people WHERE sub = %s", (sub,))
             db.execute("DELETE FROM marks WHERE target = %s", (sub,))
+            db.execute("DELETE FROM feedback WHERE sub = %s", (sub,))
 
     _seen.pop(sub, None)
     _quietly("Forgetting a person", remove)
@@ -238,6 +241,39 @@ def audit_log(limit=50):
         return [{"at": at, "action": action, "detail": detail} for at, action, detail in rows]
 
     return _quietly("Reading the audit log", load, [])
+
+
+# FEEDBACK: replies people liked.
+
+def add_feedback(user, reply):
+    """True only when it was really stored."""
+
+    sub = user.get("sub", "")
+
+    def save():
+        with connect() as db:
+            db.execute("DELETE FROM feedback WHERE sub = %s AND reply = %s", (sub, reply))
+            db.execute("INSERT INTO feedback (at, sub, email, name, reply) VALUES (%s, %s, %s, %s, %s)",
+                       (now(), sub, user.get("email", ""), user.get("name") or "", reply))
+            # Keep the table small: 50 for each person.
+            db.execute("DELETE FROM feedback WHERE sub = %s AND at < (SELECT at FROM feedback "
+                       "WHERE sub = %s ORDER BY at DESC LIMIT 1 OFFSET 49)", (sub, sub))
+        return True
+
+    return _quietly("Saving feedback", save, False)
+
+
+def feedback(limit=20):
+
+    def load():
+        with connect() as db:
+            rows = db.execute(
+                "SELECT at, email, name, reply FROM feedback ORDER BY at DESC LIMIT %s", (limit,)
+            ).fetchall()
+        return [{"at": at, "email": email, "name": name, "reply": reply}
+                for at, email, name, reply in rows]
+
+    return _quietly("Reading feedback", load, [])
 
 
 # AI REPLIES

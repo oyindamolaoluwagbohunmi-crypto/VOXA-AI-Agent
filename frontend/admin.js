@@ -303,7 +303,11 @@
                     ${meter("Storage", mb === null ? "N/A" : `${(mb / 10.24).toFixed(1)}% used`, mb === null ? 0 : mb / 10.24)}</ul></div>
                 <div class="ad-row" style="margin-top:10px"><button class="ad-btn" data-act="logs">View Logs</button>${off("Restart Service")}</div>
             </section>
-        </div></div>`;
+        </div>
+        <section class="ad-card"><header><h2>User Feedback</h2><span class="ad-muted">Liked replies, newest first</span></header>
+            <ul class="list">${(data.feedback || []).map(f => `<li style="display:block;overflow-wrap:anywhere"><div class="ad-between"><b>${esc(f.name || f.email || "Visitor")}</b><span class="ad-muted">${ago(f.at)}</span></div>
+                <small class="ad-muted">${esc(f.email)}</small><p style="margin:4px 0">${esc(f.reply)}</p></li>`).join("") || `<li class="ad-muted">No feedback yet. It appears here when someone taps the thumbs-up under a reply.</li>`}</ul></section>
+        </div>`;
     }
 
     /* ---------- 2. Live Calls ---------- */

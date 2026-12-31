@@ -168,6 +168,7 @@ def admin_data(request: Request):
             "events": list(control.events),
             "settings": control.settings(),
             "audit": control.audit_log(),
+            "feedback": control.feedback(),
             "health": {
                 "uptime": int(time.time() - control.STARTED),
                 "database_bytes": _database_size()

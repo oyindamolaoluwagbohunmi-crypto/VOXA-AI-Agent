@@ -18,7 +18,7 @@
 
     each("[data-bell]", bell => bell.addEventListener("click", () => {
         const lines = [
-            ...reminders().filter(r => VoxaUI.daysFrom(r.due) === 0).map(r => `Reminder: ${r.time}  ${r.title}`),
+            ...upcoming().filter(r => VoxaUI.daysFrom(r.due) === 0).map(r => `Reminder: ${r.time}  ${r.title}`),
             ...tasks().filter(t => !t.done && VoxaUI.daysFrom(t.due) === 0).map(t => `Task: ${t.title}`)
         ];
         VoxaUI.dialog("Today", lines.join("\n") || "Nothing due today.");
@@ -224,9 +224,30 @@
         return node;
     }
 
+    // Reminders still to come, soonest first. A finished one is left out;
+    // a repeating one shows its next date.
+    function upcoming() {
+        const now = Date.now() - 60000;
+        return reminders().flatMap(r => {
+            const repeats = r.repeat && r.repeat !== "Never";
+            if (!repeats && r.fired) return [];
+            const when = new Date(`${r.due}T${r.at || "23:59"}`);
+            while (repeats && when < now) {
+                if (r.repeat === "Monthly") when.setMonth(when.getMonth() + 1);
+                else if (r.repeat === "Every year") when.setFullYear(when.getFullYear() + 1);
+                else do { when.setDate(when.getDate() + 1); }
+                while (r.repeat === "Weekdays" && [0, 6].includes(when.getDay()));
+            }
+            if (when < now) return [];
+            const midnight = new Date(when).setHours(0, 0, 0, 0);
+            const days = Math.round((midnight - new Date().setHours(0, 0, 0, 0)) / 86400000);
+            return [{ ...r, when, due: VoxaUI.iso(days) }];
+        }).sort((a, b) => a.when - b.when);
+    }
+
     function home() {
         $id("homeTasks").replaceChildren(...tasks()
-            .filter(t => VoxaUI.daysFrom(t.due) === 0).slice(0, 4).map(t => {
+            .filter(t => !t.done && VoxaUI.daysFrom(t.due) === 0).slice(0, 4).map(t => {
                 const item = document.createElement("li");
                 const box = document.createElement("input");
                 box.type = "checkbox";
@@ -236,9 +257,7 @@
                 item.append(box, row("span", t.title), row("time", t.time));
                 return item;
             }));
-        $id("homeReminders").replaceChildren(...reminders()
-            .filter(r => VoxaUI.daysFrom(r.due) >= 0)
-            .sort((a, b) => a.due.localeCompare(b.due)).slice(0, 3).map(r => {
+        $id("homeReminders").replaceChildren(...upcoming().slice(0, 3).map(r => {
                 const item = document.createElement("li");
                 const day = VoxaUI.daysFrom(r.due);
                 item.append(vxSet(row("i", ""), "[[bell]]"), row("span", r.title,
@@ -257,5 +276,6 @@
     document.addEventListener("voxa:data", home);
     document.querySelector('.sidebar-link[data-view="home"]')?.addEventListener("click", home);
     home();
+    setInterval(home, 30000);     // times pass while the page stays open
 
 })();
