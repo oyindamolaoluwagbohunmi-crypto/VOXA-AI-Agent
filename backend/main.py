@@ -622,11 +622,15 @@ class IdeaRequest(BaseModel):
     topic: str = Field(default="", max_length=80)
     avoid: list[str] = Field(default=[], max_length=100)
     plan_for: str = Field(default="", max_length=120)
+    idea: str = Field(default="", max_length=600)
 
 
 @app.post("/ideas")
 def business_ideas(data: IdeaRequest):
     try:
+        if data.idea:
+            return {"research": ideas.research(data.idea)}
+
         if data.plan_for:
             return {"plan": ideas.plan(data.plan_for)}
 

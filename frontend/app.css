@@ -353,3 +353,13 @@ html[data-theme="light"] .db-orb .db-wave { fill: #541CBC; stroke: #FCFCFC; stro
 button.lp-soon { border: 0; background: none; color: inherit; font: inherit; }
 
 .is-saved vx-i.ico-star { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath fill=%22black%22 d=%22M12 2l3 6.3 7 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l7-1z%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath fill=%22black%22 d=%22M12 2l3 6.3 7 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l7-1z%22/%3E%3C/svg%3E"); }
+
+/* Business ideas: choosing several, and the notes on your own idea. */
+.bi-select { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.bi-select.hidden { display: none; }
+.bi-select span { margin-right: auto; }
+.bi-select button:disabled { opacity: .5; }
+.bi-tick { width: 20px; height: 20px; margin: 0; accent-color: #6C24CC; }
+.bi-research { margin: 0; font-size: 13px; }
+.bi-research dt { margin-top: 8px; font-weight: 700; }
+.bi-research dd { margin: 2px 0 0; }

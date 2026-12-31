@@ -320,9 +320,13 @@
 <button class="db-round" data-bell title="Today" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg></button>
 <button class="db-round profile-avatar" data-goto="settings" aria-label="Settings">V</button></div></header>
 <div class="tk-bar"><p>AI suggestions, not market research. Saved on this device.</p>
-<div class="bi-actions"><button class="tk-add"><vx-i class="ico-sparkles" aria-hidden="true"></vx-i> Generate New Ideas</button>
-<button class="db-pill" id="ideaSaveAll">Save All</button>
-<button class="db-pill" id="ideaClear">Clear Unsaved</button></div></div>
+<div class="bi-actions"><button class="tk-add"><vx-i class="ico-mic" aria-hidden="true"></vx-i> Speak Your Idea</button>
+<button class="db-pill" id="ideaSelect">Select</button></div></div>
+<div class="bi-select hidden" id="ideaSelectBar"><span id="ideaCount">0 selected</span>
+<button class="db-pill" id="ideaPickAll">Select all</button>
+<button class="db-pill" id="ideaSaveSelected"><vx-i class="ico-star" aria-hidden="true"></vx-i> Save</button>
+<button class="db-pill" id="ideaClearSelected"><vx-i class="ico-trash" aria-hidden="true"></vx-i> Clear</button>
+<button class="db-pill" id="ideaDone">Done</button></div>
 <div class="db-bar"><div id="ideaCats" role="group" aria-label="Idea categories"><button class="db-pill on" data-cat="all">All Ideas</button><button class="db-pill" data-cat="food"><vx-i class="ico-utensils" aria-hidden="true"></vx-i> Food &amp; Drink</button><button class="db-pill" data-cat="tech"><vx-i class="ico-code" aria-hidden="true"></vx-i> Tech &amp; Digital</button><button class="db-pill" data-cat="fashion"><vx-i class="ico-shirt" aria-hidden="true"></vx-i> Fashion &amp; Beauty</button><button class="db-pill" data-cat="farming"><vx-i class="ico-sprout" aria-hidden="true"></vx-i> Farming &amp; Agro</button><button class="db-pill" data-cat="services"><vx-i class="ico-briefcase" aria-hidden="true"></vx-i> Services</button><button class="db-pill" data-cat="retail"><vx-i class="ico-bag" aria-hidden="true"></vx-i> Retail &amp; E-commerce</button></div>
 <div><select id="ideaLevel" aria-label="Market potential"><option value="80">Market Potential: High</option><option value="90">Market Potential: Very High</option></select>
 <button class="db-pill" id="ideaMore" title="Bookmarked only" aria-label="Show bookmarked only"><vx-i class="ico-sliders" aria-hidden="true"></vx-i></button></div></div>
@@ -332,7 +336,7 @@
 <div class="db-card"><div class="db-head"><h2><vx-i class="ico-bookmark" aria-hidden="true"></vx-i> Your Saved Ideas</h2><button id="ideaViewAll">View All ›</button></div>
 <p class="bi-sub">Ideas you bookmarked for later.</p><ul class="db-rem" id="ideaSaved"></ul></div>
 <div class="db-card"><div class="db-head"><h2><vx-i class="ico-sparkles" aria-hidden="true"></vx-i> VOXA Suggestions</h2></div>
-<p class="bi-sub">Ask VOXA for an idea in one of these areas.</p><ul class="bi-trend"><li><i>1</i><span>Home services<small>Services</small></span><button type="button" class="db-pill" data-suggest="home services">Ask ›</button></li><li><i>2</i><span>Fashion<small>Fashion &amp; Beauty</small></span><button type="button" class="db-pill" data-suggest="fashion">Ask ›</button></li><li><i>3</i><span>Solar and repairs<small>Tech</small></span><button type="button" class="db-pill" data-suggest="solar and repair services">Ask ›</button></li></ul></div>
+<p class="bi-sub">Ask VOXA for an idea in one of these areas.</p><ul class="bi-trend"><li><i>1</i><span>Home services<small>Services</small></span><button type="button" class="db-pill" data-suggest="home services">Ask ›</button></li><li><i>2</i><span>Fashion<small>Fashion &amp; Beauty</small></span><button type="button" class="db-pill" data-suggest="fashion">Ask ›</button></li><li><i>3</i><span>Automation for small businesses<small>Tech</small></span><button type="button" class="db-pill" data-suggest="software, apps or automation that solve a real problem">Ask ›</button></li></ul></div>
 <div class="db-card bi-coach"><h2><vx-i class="ico-sparkles" aria-hidden="true"></vx-i> VOXA AI Coach</h2><p><b>Want a business plan for any idea?</b></p><p>Let VOXA turn this idea into steps, costs and a pitch.</p>
 <button id="ideaPlan">Create My Plan <vx-i class="ico-arrow-right" aria-hidden="true"></vx-i></button></div>
 </aside></div>

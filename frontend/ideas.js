@@ -16,6 +16,8 @@
 
     let category = "all";
     let savedOnly = false;
+    let selecting = false;
+    const chosen = new Set();
 
     function show(title, text) {
         VoxaUI.dialog(title, text, [["Listen", () => speakText(text)]]);
@@ -67,6 +69,17 @@
         return node;
     }
 
+    const spoken = item => [`${item.title}. ${item.text}`,
+        ...(item.research || []).map(([label, value]) => `${label}: ${value}`)].join(" ");
+
+    // The bar for choosing which ideas to save or clear.
+    function selection() {
+        document.getElementById("ideaSelectBar").classList.toggle("hidden", !selecting);
+        document.getElementById("ideaCount").textContent = `${chosen.size} selected`;
+        document.getElementById("ideaSaveSelected").disabled = !chosen.size;
+        document.getElementById("ideaClearSelected").disabled = !chosen.size;
+    }
+
     function card(item) {
 
         const node = make("article", "db-card bi-card");
@@ -89,6 +102,19 @@
         bookmark.dataset.idea = index;
         bookmark.setAttribute("aria-pressed", String(item.saved));
 
+        if (selecting) {
+            const tick = make("input", "bi-tick");
+            tick.type = "checkbox";
+            tick.checked = chosen.has(item);
+            tick.setAttribute("aria-label", `Select ${item.title}`);
+            tick.addEventListener("change", () => {
+                if (tick.checked) chosen.add(item);
+                else chosen.delete(item);
+                selection();
+            });
+            top.append(tick);
+        }
+
         top.append(vxSet(make("i", `rm-icon ${item.tone}`), "[[sparkles]]"),
             make("span", `tk-tag bi-label ${item.tone}`, item.label), bookmark);
 
@@ -105,9 +131,17 @@
             foot.append(view);
         }
         foot.append(vxSet(action("", `Hear the idea: ${item.title}`,
-            () => speakText(`${item.title}. ${item.text}`), "bi-hear"), "[[wave]]"));
+            () => speakText(spoken(item)), "bi-hear"), "[[wave]]"));
 
-        node.append(top, make("h2", "", item.title), make("p", "", item.text), facts, foot);
+        node.append(top, make("h2", "", item.title), make("p", "", item.text));
+
+        if (item.research) {
+            const list = make("dl", "bi-research");
+            item.research.forEach(([label, value]) => list.append(make("dt", "", label), make("dd", "", value)));
+            node.append(list);
+        }
+
+        node.append(facts, foot);
 
         return node;
 
@@ -125,9 +159,10 @@
 
         grid.replaceChildren(...shown.map(card));
 
-        if (!shown.length) grid.append(make("p", "db-empty", ideas.length ? "No ideas match." : "Nothing here yet. Tap Generate New Ideas."));
+        if (!shown.length) grid.append(make("p", "db-empty", ideas.length ? "No ideas match." : "Nothing here yet. Tap Speak Your Idea."));
 
         store();
+        selection();
 
         const saved = ideas.filter(item => item.saved);
 
@@ -153,10 +188,42 @@
         render();
     });
 
-    document.getElementById("ideaSaveAll").addEventListener("click", () => {
-        ideas.forEach(item => { item.saved = true; });
+    const choose = on => {
+        selecting = on;
+        chosen.clear();
         render();
-        showToast("All ideas bookmarked on this device.");
+    };
+
+    document.getElementById("ideaSelect").addEventListener("click", () => {
+        if (!ideas.length) return showToast("There are no ideas to select yet.");
+        choose(!selecting);
+    });
+
+    document.getElementById("ideaDone").addEventListener("click", () => choose(false));
+
+    // "All" means the ones on screen, so a filter is respected.
+    document.getElementById("ideaPickAll").addEventListener("click", () => {
+        grid.querySelectorAll(".bi-tick:not(:checked)").forEach(tick => tick.click());
+    });
+
+    document.getElementById("ideaSaveSelected").addEventListener("click", () => {
+        chosen.forEach(item => { item.saved = true; });
+        choose(false);
+        showToast("Selected ideas saved.");
+    });
+
+    document.getElementById("ideaClearSelected").addEventListener("click", () => {
+        const count = chosen.size;
+        const saved = [...chosen].filter(item => item.saved).length;
+
+        VoxaUI.dialog("Clear selected ideas?",
+            `This removes ${count} idea${count === 1 ? "" : "s"}` +
+            (saved ? `, including ${saved} you saved.` : "."),
+            [["Clear", () => {
+                ideas.splice(0, ideas.length, ...ideas.filter(item => !chosen.has(item)));
+                choose(false);
+                showToast("Selected ideas cleared.");
+            }]]);
     });
 
     const page = document.querySelector('.dashboard-view[data-view="business-ideas"]');
@@ -183,23 +250,33 @@
         });
     }
 
-    // Saved ideas stay. Everything else goes.
-    document.getElementById("ideaClear").addEventListener("click", () => {
-        const unsaved = ideas.filter(item => !item.saved).length;
-        if (!unsaved) return showToast("There are no unsaved ideas to clear.");
+    function research(idea) {
+        consult(generate, { idea: idea.slice(0, 600) }, data => {
+            const found = data.research;
+            const item = {
+                cat: found.category || "services", label: "Your idea", tone: "info", icon: "sparkles",
+                title: found.title, short: found.title, place: "Your idea", saved: false, link: true,
+                text: found.text, tags: ["AI estimate, not market research"],
+                research: [["Possible?", found.possible],
+                    ["Chance of success", [found.chance, found.why].filter(Boolean).join(". ")],
+                    ["Best places", found.cities], ["Cost", found.cost],
+                    ["Biggest risk", found.risk], ["First step", found.step]].filter(([, value]) => value)
+            };
+            ideas.unshift(item);
 
-        VoxaUI.dialog("Clear unsaved ideas?",
-            `This removes ${unsaved} idea${unsaved === 1 ? "" : "s"} you have not saved. Saved ideas stay.`,
-            [["Clear", () => {
-                ideas.splice(0, ideas.length, ...ideas.filter(item => item.saved));
-                render();
-                showToast("Unsaved ideas cleared.");
-            }]]);
-    });
+            // Show it straight away, whatever was filtered or searched.
+            savedOnly = false;
+            document.getElementById("ideaMore").classList.remove("on");
+            document.querySelector('#ideaCats [data-cat="all"]').click();
+            search.value = "";
+            render();
+            speakText(`${found.title}. Chance of success: ${found.chance}. ${found.why} First step: ${found.step}`);
+        });
+    }
 
-    generate.addEventListener("click", () => suggest(generate));
+    generate.addEventListener("click", () => VoxaUI.dictate("Say your business idea", research));
     page.querySelectorAll("[data-suggest]").forEach(button => button.addEventListener("click",
-        () => suggest(button, ` in ${button.dataset.suggest}`)));
+        () => suggest(button, button.dataset.suggest)));
 
     document.getElementById("ideaMore").addEventListener("click", event => {
         savedOnly = !savedOnly;
